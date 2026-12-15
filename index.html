@@ -199,7 +199,7 @@ const toNum=v=>{if(v==null)return null;const s=String(v).trim().replace(/\s/g,''
 const PER=['TW1','TW2','TW3','TW4','S1','S2','TAHUNAN'];
 const JENIS={iku:'IKU',renstra:'Renstra',perkin:'Perkin'};
 const STAT={draft:'Draft',diajukan:'Diajukan',diverifikasi:'Diverifikasi',ditolak:'Ditolak'};
-let S={tahun:2026,jenis:'iku',periode:'TAHUNAN',user:null,prof:null,daftar:false};
+let S={tahun:2026,jenis:'iku',jenisPilih:'iku',periode:'TAHUNAN',user:null,prof:null,daftar:false,info:'',tahunTawar:null};
 let D=null;
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hide'),3500)}
@@ -402,6 +402,9 @@ function rute(){
   const antre=canReal()?D.real.filter(r=>r.status==='diajukan').length:0;
   $('#nav').innerHTML=MENU.filter(m=>!m[2]||m[2]()).map(m=>`<a href="#${m[0]}" title="${m[1]}" class="${aktif===m[0]?'on':''}">${ikon(m[0])}<span>${m[1]}</span>${m[0]==='verifikasi'&&antre?`<em>${antre}</em>`:''}</a>`).join('');
   $('#judul').textContent=MENU.find(m=>m[0]===aktif)[1];
+  S.info='';S.tahunTawar=null;S.jenis=S.jenisPilih;
+  if(['dashboard','induk','indikator','laporan'].includes(base)||!MENU.some(m=>m[0]===base)&&base!=='ind'&&base!=='unit')S.info=sesuaikanJenis();
+  else if(base==='unit'||base==='kelola')S.info=infoTahunUnit();
   try{
     if(base==='ind')return vDetail(+h.split('-')[1]);
     if(base==='unit'&&h.length>5)return vUnitDetail(decodeURIComponent(h.slice(5)));
@@ -409,15 +412,34 @@ function rute(){
   }catch(err){console.error(err);$('#main').innerHTML='<p>Terjadi kesalahan: '+esc(err.message)+'</p>'}
 }
 window.addEventListener('hashchange',rute);
+// bila jenis target pilihan belum ada untuk tahun ini, pakai jenis lain yang ada dan beri tahu pengguna
+function sesuaikanJenis(){
+  S.jenis=S.jenisPilih;
+  const ada=j=>D.target.some(t=>t.jenis===j&&t.tahun===S.tahun&&t.unit_id==null&&(t.nilai!=null||t.nilai_teks));
+  if(ada(S.jenis))return '';
+  const alt=['iku','renstra','perkin'].find(ada);
+  if(!alt)return `Belum ada target apa pun untuk ${S.tahun}.`;
+  const dari=S.jenis;S.jenis=alt;
+  return `Target ${JENIS[dari]} belum ada untuk ${S.tahun}, jadi yang ditampilkan adalah target ${JENIS[alt]}. Pembanding bisa diganti di kolom di atas.`;
+}
+// halaman per unit memakai Kontrak Kinerja: tahun tanpa kontrak ditampilkan dengan penjelasan
+function infoTahunUnit(){
+  S.tahunTawar=null;
+  if(D.ui.some(x=>x.tahun===S.tahun))return '';
+  const th=[...new Set(D.ui.map(x=>x.tahun))].sort();
+  if(!th.length)return `Belum ada indikator, bobot, dan target per unit untuk tahun mana pun.`;
+  S.tahunTawar=th[th.length-1];
+  return `Belum ada indikator, bobot, dan target per unit untuk ${S.tahun}: data per unit bersumber dari Kontrak Kinerja dan baru tersedia untuk ${th.join(', ')}.`;
+}
 function pilihan(){
   return `<div class="toolbar noprint">
   <label>Tahun<select id="pT">${[2025,2026,2027,2028,2029].map(y=>`<option ${y===S.tahun?'selected':''}>${y}</option>`).join('')}</select></label>
   <label>Pembanding target<select id="pJ">${Object.entries(JENIS).map(([k,v])=>`<option value="${k}" ${k===S.jenis?'selected':''}>${v}</option>`).join('')}</select></label>
   <label>Periode<select id="pP">${PER.map(p=>`<option ${p===S.periode?'selected':''}>${p}</option>`).join('')}</select></label>
-  <button class="ghost sm" id="pR">Muat ulang data</button></div>`;
+  <button class="ghost sm" id="pR">Muat ulang data</button></div>${S.info?`<div class="card small noprint" role="status" style="background:#fff8dc;border-color:#f0dc8a;margin:-6px 0 14px">${esc(S.info)}${S.tahunTawar?` <button class="sm" id="pTawar" type="button">Tampilkan ${S.tahunTawar}</button>`:''}</div>`:''}`;
 }
 function ikatPilihan(){
-  $('#pT').onchange=e=>{S.tahun=+e.target.value;rute()};$('#pJ').onchange=e=>{S.jenis=e.target.value;rute()};$('#pP').onchange=e=>{S.periode=e.target.value;rute()};
+  $('#pT').onchange=e=>{S.tahun=+e.target.value;rute()};$('#pJ').onchange=e=>{S.jenis=S.jenisPilih=e.target.value;rute()};if($('#pTawar'))$('#pTawar').onclick=()=>{S.tahun=S.tahunTawar;rute()};$('#pP').onchange=e=>{S.periode=e.target.value;rute()};
   $('#pR').onclick=async()=>{await muat();rute();toast('Data dimuat ulang')};
 }
 
