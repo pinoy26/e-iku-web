@@ -240,10 +240,10 @@ async function semua(tabel,kol='*',order='id'){
 }
 async function muat(){
   $('#main').innerHTML='<p class="mut">Memuat data…</p>';
-  const [tujuan,sasaran,ind,unit,jab,ij,target,real]=await Promise.all([
+  const [tujuan,sasaran,ind,unit,jab,ij,target,real,ui]=await Promise.all([
     semua('tujuan'),semua('sasaran'),semua('indikator'),semua('unit'),semua('jabatan'),
-    semua('indikator_jabatan','*','indikator_id'),semua('target'),semua('realisasi')]);
-  D={tujuan,sasaran,ind,unit,jab,ij,target,real};
+    semua('indikator_jabatan','*','indikator_id'),semua('target'),semua('realisasi'),semua('unit_indikator')]);
+  D={tujuan,sasaran,ind,unit,jab,ij,target,real,ui};
   D.sasById=Object.fromEntries(sasaran.map(s=>[s.id,s]));
   D.unitById=Object.fromEntries(unit.map(u=>[u.id,u]));
   D.jabById=Object.fromEntries(jab.map(j=>[j.id,j]));
@@ -253,6 +253,7 @@ async function muat(){
 }
 async function muatReal(){D.real=await semua('realisasi')}
 async function muatTarget(){D.target=await semua('target')}
+async function muatUI(){D.ui=await semua('unit_indikator')}
 
 /* ---------- unit ---------- */
 // hanya fakultas & pasca yang dijumlahkan ke institut; unit lain punya capaian sendiri
@@ -392,7 +393,7 @@ const IKON={dashboard:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',indikator:'M4 6h2M9 6h11M4 
 const ikon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${IKON[k]}"/></svg>`;
 const jam=()=>{const d=new Date();$('#jam').textContent=String(d.getHours()).padStart(2,'0')+' : '+String(d.getMinutes()).padStart(2,'0')};jam();setInterval(jam,10000);
 $('#bMini').onclick=()=>$('#app').classList.toggle('mini');
-const MENU=[['dashboard','Dashboard'],['indikator','Indikator'],['verifikasi','Verifikasi',canReal],['laporan','Laporan'],['pengguna','Pengguna',isAdmin]];
+const MENU=[['dashboard','Dashboard'],['unit','Unit'],['indikator','Indikator'],['verifikasi','Verifikasi',canReal],['laporan','Laporan'],['pengguna','Pengguna',isAdmin]];
 function rute(){
   if(!D)return;
   const h=(location.hash||'#dashboard').slice(1);const base=h.split('-')[0];
@@ -402,7 +403,8 @@ function rute(){
   $('#judul').textContent=MENU.find(m=>m[0]===aktif)[1];
   try{
     if(base==='ind')return vDetail(+h.split('-')[1]);
-    ({dashboard:vDash,indikator:vIndikator,verifikasi:vVerif,laporan:vLaporan,pengguna:vPengguna}[base]||vDash)();
+    if(base==='unit'&&h.length>5)return vUnitDetail(decodeURIComponent(h.slice(5)));
+    ({dashboard:vDash,unit:vUnitDaftar,indikator:vIndikator,verifikasi:vVerif,laporan:vLaporan,pengguna:vPengguna}[base]||vDash)();
   }catch(err){console.error(err);$('#main').innerHTML='<p>Terjadi kesalahan: '+esc(err.message)+'</p>'}
 }
 window.addEventListener('hashchange',rute);
@@ -467,8 +469,93 @@ function vDash(){
    <div class="card"><h2>Indikator per kategori</h2>${[['SB','Sangat Baik'],['B','Baik'],['C','Cukup'],['K','Kurang'],['N','Belum dinilai']].map(([k,l])=>`<div class="umum"><span>${l}</span>${donat(H.length?dist[k]/H.length*100:0,KOL[k],dist[k],l)}</div>`).join('')}</div>
   </div>
   <h2 style="margin-top:20px">Ringkasan data</h2>
-  <div class="petaks">${petak('indikator',H.length,'indikator','#indikator')}${petak('sasaran',D.sasaran.length,'sasaran','#laporan')}${petak('unit',D.fak.length+D.lain.length,'unit','#dashboard')}${petak('verifikasi',antre,'menunggu verifikasi',canReal()?'#verifikasi':'#dashboard')}${petak('awas',D.ind.filter(i=>i.catatan_verifikasi).length,'data perlu dicek','#indikator')}</div>`;
+  <div class="petaks">${petak('indikator',H.length,'indikator','#indikator')}${petak('sasaran',D.sasaran.length,'sasaran','#laporan')}${petak('unit',D.fak.length+D.lain.length,'unit','#unit')}${petak('verifikasi',antre,'menunggu verifikasi',canReal()?'#verifikasi':'#dashboard')}${petak('awas',D.ind.filter(i=>i.catatan_verifikasi).length,'data perlu dicek','#indikator')}</div>`;
   ikatPilihan();
+}
+
+/* ---------- IKU per unit ---------- */
+const uiUnit=u=>D.ui.filter(x=>x.unit_id===u.id&&x.tahun===S.tahun).sort((a,b)=>a.indikator_id-b.indikator_id);
+const tgtPas=(id,u,per)=>D.target.find(x=>x.indikator_id===id&&x.tahun===S.tahun&&x.jenis===S.jenis&&x.periode===per&&x.unit_id===u.id)||null;
+const angkaKontrak=v=>{const x=String(v??'').trim();if(!x)return null;const n=toNum(x.replace('%',''));return n==null?x.toLowerCase():n};
+const sameVal=(a,b)=>{if(a==null||b==null)return a==b;return typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<0.0051:String(a)===String(b)};
+function barisUnit(u){
+  return uiUnit(u).map(x=>{
+    const i=D.indById[x.indikator_id];
+    const tp=tgtPas(i.id,u,S.periode),t=tp||tgt(i.id,S.tahun,S.jenis,S.periode,u.id);
+    const rp=D.real.find(r=>r.indikator_id===i.id&&r.tahun===S.tahun&&r.periode===S.periode&&r.unit_id===u.id)||null;
+    const r=realRow(i.id,S.tahun,S.periode,u.id);
+    const k=S.periode==='S1'?x.kontrak_s1:S.periode==='TAHUNAN'?x.kontrak_tahunan:null;
+    const kv=angkaKontrak(k),tv0=tp?(tp.nilai!=null?Number(tp.nilai):String(tp.nilai_teks||'').toLowerCase()):null;
+    return {x,i,t,tp,r,rp,c:capaian(i.id,r,t),k,beda:k!=null&&String(k).trim()!==''&&!sameVal(kv,tv0)};
+  });
+}
+function vUnitDaftar(){
+  const grup=[['Fakultas dan Pascasarjana',D.fak],['Biro dan sub-unit',D.lain.filter(u=>u.jenis==='biro')],['Lembaga dan pengawasan',D.lain.filter(u=>['lembaga','lainnya'].includes(u.jenis))],['UPT',D.lain.filter(u=>u.jenis==='upt')]];
+  const ringkas=u=>{const B=barisUnit(u),bobot=B.reduce((a,b)=>a+(Number(b.x.bobot)||0),0);const ada=B.filter(b=>b.tp).length,isi=B.filter(b=>b.r).length;
+    const sumB=B.reduce((a,b)=>a+(b.c==null?0:b.c*(Number(b.x.bobot)||0)),0);return {B,bobot,ada,isi,nilai:bobot?sumB/bobot:null}};
+  $('#main').innerHTML=`${pilihan()}<h1>IKU per unit</h1><p class="mut">Pilih unit untuk melihat indikator yang diturunkan, memperbaiki target dan bobot, serta mengisi realisasi. Periode ${S.periode} ${S.tahun}, target ${JENIS[S.jenis]}.</p>
+  ${grup.map(([j,us])=>`<h2 style="margin-top:18px">${j}</h2><div class="scroll"><table><thead><tr><th>Unit</th><th class="num">Indikator</th><th class="num">Total bobot</th><th class="num">Bertarget</th><th class="num">Terisi</th><th class="num">Nilai berbobot</th></tr></thead><tbody>${us.map(u=>{const z=ringkas(u);return `<tr><td>${namaBaris(u)}<div class="small mut">${esc(u.kode)}</div></td><td class="num"><a href="#unit-${encodeURIComponent(u.kode)}">${z.B.length}</a></td><td class="num" ${z.bobot!==100?'style="color:var(--k);font-weight:700"':''}>${fmt(z.bobot)}</td><td class="num">${z.ada}</td><td class="num">${z.isi}</td><td class="num"><b>${z.nilai==null?'–':fmt(z.nilai,1)+'%'}</b></td></tr>`}).join('')}</tbody></table></div>`).join('')}
+  <p class="small mut">Merah pada kolom bobot berarti totalnya bukan 100. Nilai berbobot = Σ(capaian × bobot) ÷ total bobot; indikator yang belum dinilai dihitung 0.</p>`;
+  ikatPilihan();
+}
+async function vUnitDetail(kode){
+  const u=D.unit.find(x=>x.kode===kode);if(!u){$('#main').innerHTML='<p>Unit tidak ditemukan. <a href="#unit">Kembali</a></p>';return}
+  const B=barisUnit(u),adm=isAdmin(),isi=canReal();
+  const bobot=B.reduce((a,b)=>a+(Number(b.x.bobot)||0),0),dinilai=B.filter(b=>b.c!=null);
+  const sumB=B.reduce((a,b)=>a+(b.c==null?0:b.c*(Number(b.x.bobot)||0)),0),sbd=dinilai.reduce((a,b)=>a+b.c*(Number(b.x.bobot)||0),0),bd=dinilai.reduce((a,b)=>a+(Number(b.x.bobot)||0),0);
+  const induk=D.unit.find(x=>x.id===u.induk_id),anak=D.unit.filter(x=>x.induk_id===u.id);
+  const sudah=new Set(B.map(b=>b.i.id));
+  const perOK=['S1','TAHUNAN'].includes(S.periode);
+  $('#main').innerHTML=`<style>.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.kpi div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px}.kpi b{display:block;font-size:24px}.kpi small{color:var(--mut)}
+  td input.s{width:84px;min-height:32px;padding:3px 6px}td select.s{min-height:32px;padding:2px 4px;font-size:13px}tr.beda td:first-child{box-shadow:inset 3px 0 var(--acc)}</style>
+  ${pilihan()}
+  <div class="row noprint" style="justify-content:space-between"><a href="#unit">← Semua unit</a><button class="ghost sm" onclick="print()">Cetak</button></div>
+  <h1>${esc(u.nama)}</h1><p class="mut small">${esc(u.kode)} · ${induk?`bagian dari <a href="#unit-${encodeURIComponent(induk.kode)}">${esc(induk.nama)}</a>`:u.jenis}${anak.length?` · sub-unit: ${anak.map(a=>`<a href="#unit-${encodeURIComponent(a.kode)}">${esc(a.nama)}</a>`).join(', ')}`:''}</p>
+  <div class="kpi"><div><small>Indikator</small><b>${B.length}</b></div><div><small>Total bobot</small><b ${bobot!==100?'style="color:var(--k)"':''}>${fmt(bobot)}</b></div><div><small>Bertarget (${S.periode})</small><b>${B.filter(b=>b.tp).length}</b></div><div><small>Terisi</small><b>${B.filter(b=>b.r).length}</b></div><div><small>Nilai berbobot</small><b>${bobot?fmt(sumB/bobot,1)+'%':'–'}</b></div><div><small>Berbobot, hanya yang dinilai</small><b>${bd?fmt(sbd/bd,1)+'%':'–'}</b></div></div>
+  ${!perOK?'<p class="card small" style="background:#fff8dc">Perbandingan dengan kontrak hanya tersedia untuk periode S1 dan TAHUNAN.</p>':''}
+  <div class="scroll"><table><thead><tr><th>No</th><th>Indikator</th><th>Satuan</th><th class="num">Bobot</th>${perOK?'<th class="num">Kontrak</th>':''}<th class="num">Target ${S.periode}</th><th class="num">Realisasi</th><th>Status</th><th class="num">Capaian</th><th></th></tr></thead><tbody>
+  ${B.map(b=>{const id=b.i.id;const tv=b.tp?(b.tp.nilai!=null?String(b.tp.nilai).replace('.',','):b.tp.nilai_teks||''):'';const rv0=b.rp?(b.rp.nilai!=null?String(b.rp.nilai).replace('.',','):b.rp.nilai_teks||''):'';
+   return `<tr class="${b.beda?'beda':''}" data-id="${b.x.id}" data-ind="${id}"><td>${id}</td><td><a href="#ind-${id}">${esc(b.i.uraian)}</a><div class="small mut">${esc(b.i.kode_iku||'')} · ${esc(b.i.metode_agregasi)}${b.x.catatan?` · <span style="color:var(--k)">${esc(b.x.catatan)}</span>`:''}</div></td><td class="small">${esc(b.i.satuan||'')}</td>
+   <td class="num">${adm?`<input class="s ib" inputmode="decimal" value="${b.x.bobot==null?'':String(b.x.bobot).replace('.',',')}">`:fmt(b.x.bobot)}</td>
+   ${perOK?`<td class="num small">${b.k==null||String(b.k).trim()===''?'<span class="mut">–</span>':esc(b.k)}${adm&&b.k&&String(b.k).trim()?`<div><button class="ghost sm kk" type="button" data-k="${esc(String(b.k).replace('%','').replace('.',','))}">pakai</button></div>`:''}</td>`:''}
+   <td class="num">${adm?`<input class="s it" value="${esc(tv)}" placeholder="${b.t&&!b.tp?esc(tv(b.t))+' (institut)':''}">`:(b.tp?tv(b.tp):b.t?'<span class="mut">'+tv(b.t)+'</span>':'–')}</td>
+   <td class="num">${isi?`<input class="s ir" value="${esc(rv0)}" placeholder="${b.r&&!b.rp?esc(rv(b.r))+' (sub)':''}">`:rv(b.r)}</td>
+   <td>${isi?`<select class="s is">${Object.entries(STAT).map(([k,v])=>`<option value="${k}" ${k===(b.rp?.status||'diajukan')?'selected':''}>${v}</option>`).join('')}</select>`:b.r?STAT[b.r.status]:''}</td>
+   <td class="num">${b.c==null?'–':fmt(b.c,1)+'%'}<div>${pill(b.c)}</div></td>
+   <td class="noprint">${adm||isi?`<button class="sm sv" type="button">Simpan</button>`:''}${adm?` <button class="ghost sm hp" type="button" title="Keluarkan dari unit ini">×</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="10" class="mut">Belum ada indikator.</td></tr>'}
+  </tbody></table></div>
+  ${adm?`<div class="card noprint" style="margin-top:16px"><h3>Tambah indikator ke unit ini</h3><div class="row"><select id="ta" style="max-width:560px"><option value="">Pilih indikator…</option>${D.ind.filter(i=>!sudah.has(i.id)).map(i=>`<option value="${i.id}">${i.id}. ${esc(i.uraian.slice(0,110))}</option>`).join('')}</select><input id="tb" class="s" style="width:90px" placeholder="bobot" inputmode="decimal"><button id="tt" type="button">Tambah</button></div></div>`:''}
+  <p class="small mut">Garis kuning di kiri baris = target di sistem berbeda dari angka kontrak. Kolom kosong tidak mengubah apa pun; yang diubah hanya kolom yang berisi. Pembilang/penyebut, keterangan, dan bukti diisi lewat halaman indikator (klik judulnya).</p>`;
+  ikatPilihan();
+  const muatLagi=async()=>{const y=scrollY;await Promise.all([muatTarget(),muatReal(),muatUI()]);vUnitDetail(kode);scrollTo(0,y)};
+  document.querySelectorAll('.kk').forEach(b=>b.onclick=()=>{b.closest('tr').querySelector('.it').value=b.dataset.k});
+  document.querySelectorAll('.sv').forEach(b=>b.onclick=async()=>{
+    const tr=b.closest('tr'),id=+tr.dataset.ind,uid=+tr.dataset.id,bar=B.find(x=>x.x.id===uid);b.disabled=true;
+    try{
+      if(adm){
+        const bv=toNum(tr.querySelector('.ib').value);
+        if(bv!==(bar.x.bobot==null?null:Number(bar.x.bobot))){const {error}=await sb.from('unit_indikator').update({bobot:bv,diubah_oleh:S.user.id}).eq('id',uid);if(error)throw error}
+        const raw=tr.querySelector('.it').value.trim();
+        if(raw){const n=toNum(raw);const row={indikator_id:id,tahun:S.tahun,jenis:S.jenis,periode:S.periode,unit_id:u.id,nilai:n,nilai_teks:n==null?raw:null,diubah_oleh:S.user.id};
+          const lama=bar.tp;const sama=lama&&(n!=null?Number(lama.nilai)===n:lama.nilai_teks===raw);
+          if(!sama){const q=lama?sb.from('target').update(row).eq('id',lama.id):sb.from('target').insert(row);const {error}=await q;if(error)throw error}}
+      }
+      if(isi){
+        const raw=tr.querySelector('.ir').value.trim();
+        if(raw){const n=toNum(raw),st=tr.querySelector('.is').value;
+          const row={indikator_id:id,tahun:S.tahun,periode:S.periode,unit_id:u.id,nilai:n,nilai_teks:n==null?raw:null,status:st,diisi_oleh:S.user.id};
+          if(st==='diverifikasi')row.diverifikasi_oleh=S.user.id;
+          const lama=bar.rp;const q=lama?sb.from('realisasi').update(row).eq('id',lama.id):sb.from('realisasi').insert(row);const {error}=await q;if(error)throw error}
+      }
+      toast('Tersimpan');await muatLagi();
+    }catch(e){toast('Gagal: '+(e.message||e));b.disabled=false}
+  });
+  document.querySelectorAll('.hp').forEach(b=>b.onclick=async()=>{
+    const tr=b.closest('tr'),bar=B.find(x=>x.x.id===+tr.dataset.id);
+    if(!confirm(`Keluarkan indikator ${bar.i.id} dari ${u.nama}? Target dan realisasi yang sudah ada tidak ikut terhapus.`))return;
+    const {error}=await sb.from('unit_indikator').delete().eq('id',bar.x.id);if(error)return toast('Gagal: '+error.message);toast('Dikeluarkan');muatLagi()});
+  if(adm)$('#tt').onclick=async()=>{const id=+$('#ta').value;if(!id)return toast('Pilih indikator dulu');
+    const {error}=await sb.from('unit_indikator').insert({unit_id:u.id,indikator_id:id,tahun:S.tahun,bobot:toNum($('#tb').value),diubah_oleh:S.user.id});if(error)return toast('Gagal: '+error.message);toast('Ditambahkan');muatLagi()};
 }
 
 /* ---------- daftar indikator ---------- */
