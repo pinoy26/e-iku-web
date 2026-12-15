@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E-IKU IAIN Ternate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#101418;--mut:#5b6672;--line:#e3e6ea;--soft:#f4f5f7;--acc:#ffd84a;--pri:#0f5c4a;--sb:#1e7a4f;--b:#3f8fd2;--c:#e0a100;--k:#d4472f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em}h1{font-size:28px;font-weight:800}h2{font-size:19px;font-weight:800}h3{font-size:15px}
+button,select,input,textarea{font:inherit;font-size:15px}
+button{cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:6px;padding:8px 14px;min-height:40px}
+button.ghost{background:transparent;color:var(--ink)}button.sm{min-height:32px;padding:4px 10px;font-size:13px}
+button:disabled{opacity:.5;cursor:default}
+select,input,textarea{border:1px solid #c9ced4;border-radius:6px;padding:7px 9px;background:#fff;color:var(--ink);min-height:40px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--mut);font-weight:700;background:var(--soft);position:sticky;top:0}
+.scroll{overflow-x:auto}.num{text-align:right;white-space:nowrap}.mut{color:var(--mut)}.small{font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.k-SB{background:#dcf2e5;color:#135c37}.k-B{background:#dfeefa;color:#1c5c91}.k-C{background:#fff1c7;color:#7a5800}.k-K{background:#fbe0da;color:#8f2614}.k-N{background:var(--soft);color:var(--mut)}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fff}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{header,nav,.noprint{display:none!important}body{font-size:11px}th{position:static}}
+</style>
+</head>
+<body>
+
+<style>
+#login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#login .side{background:var(--pri);color:#fff;padding:48px clamp(24px,5vw,72px);display:flex;flex-direction:column;justify-content:center}
+#login .side h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin-bottom:16px}
+#login .side p{max-width:46ch;opacity:.9}
+#login .side .fig{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap}
+#login .side .fig span{background:rgba(255,255,255,.12);border-radius:8px;padding:10px 14px;font-weight:700}
+#login .side .fig b{display:block;font-size:26px;color:var(--acc)}
+#login form{padding:48px clamp(24px,5vw,72px);display:flex;flex-direction:column;justify-content:center;gap:12px;max-width:520px}
+#login label{display:grid;gap:4px;font-weight:700;font-size:13px}
+@media(max-width:760px){#login{grid-template-columns:1fr}#login .side{padding:32px 20px}}
+</style>
+<section id="login" class="hide">
+  <div class="side">
+    <h1>E-IKU<br>IAIN Ternate</h1>
+    <p>Sistem pengukuran, evaluasi, dan pelaporan capaian Indikator Kinerja Renstra 2025–2029, IKU, dan Perjanjian Kinerja.</p>
+    <div class="fig"><span><b>217</b>indikator Renstra</span><span><b>40</b>sasaran</span><span><b>6</b>unit</span></div>
+  </div>
+  <form id="fLogin">
+    <h2 id="lTitle">Masuk</h2>
+    <label id="lNamaW" class="hide">Nama lengkap<input id="lNama" autocomplete="name"></label>
+    <label>Email<input id="lEmail" type="email" required autocomplete="email"></label>
+    <label>Kata sandi<input id="lPass" type="password" required minlength="6" autocomplete="current-password"></label>
+    <button id="lBtn">Masuk</button>
+    <p class="small mut"><a href="#" id="lToggle">Belum punya akun? Daftar</a></p>
+    <p id="lMsg" class="small"></p>
+  </form>
+</section>
+
+<section id="wait" class="hide" style="padding:48px 20px;max-width:640px;margin:auto">
+  <h1>Akun menunggu aktivasi</h1>
+  <p>Akun <b id="wEmail"></b> sudah terdaftar, tetapi belum diaktifkan. Minta admin tim perencanaan mengaktifkan akun ini dan menetapkan peran.</p>
+  <button class="ghost" onclick="keluar()">Keluar</button>
+</section>
+
+<style>
+header{background:var(--pri);color:#fff}
+header .in{max-width:1240px;margin:auto;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header b{font-size:18px;font-weight:800;margin-right:auto}
+header .who{font-size:13px;opacity:.9}
+header button{background:transparent;border-color:rgba(255,255,255,.6);min-height:32px;padding:4px 10px;font-size:13px}
+nav{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
+nav .in{max-width:1240px;margin:auto;padding:0 16px;display:flex;gap:2px;overflow-x:auto}
+nav a{flex:none;padding:12px 12px;color:var(--mut);text-decoration:none;font-weight:700;border-bottom:3px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--acc)}
+main{max-width:1240px;margin:auto;padding:20px 16px 60px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:16px}
+.toolbar label{display:grid;gap:2px;font-size:12px;font-weight:700;color:var(--mut)}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;z-index:20;max-width:90vw}
+</style>
+<div id="app" class="hide">
+  <header><div class="in"><b>E-IKU IAIN Ternate</b><span class="who" id="who"></span><button onclick="keluar()">Keluar</button></div></header>
+  <nav><div class="in" id="nav"></div></nav>
+  <main id="main"><p class="mut">Memuat data…</p></main>
+</div>
+<div id="toast" class="hide"></div>
+
+<script src="supabase.js"></script>
+<script>
+{
+const SB_URL='https://soeatqcxyajcuotliitn.supabase.co';
+const SB_KEY='sb_publishable_tfTZirYi_QkfoMoX3gxEtA_1bbhYUMk';
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(v,d=2)=>v==null||v===''||isNaN(v)?'–':Number(v).toLocaleString('id-ID',{maximumFractionDigits:d});
+const toNum=v=>{if(v==null)return null;const s=String(v).trim().replace(/\s/g,'');if(!s)return null;const n=Number(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return isNaN(n)?null:n};
+const PER=['TW1','TW2','TW3','TW4','S1','S2','TAHUNAN'];
+const JENIS={iku:'IKU',renstra:'Renstra',perkin:'Perkin'};
+const STAT={draft:'Draft',diajukan:'Diajukan',diverifikasi:'Diverifikasi',ditolak:'Ditolak'};
+let S={tahun:2026,jenis:'iku',periode:'TAHUNAN',user:null,prof:null,daftar:false};
+let D=null;
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hide'),3500)}
+function show(id){['login','wait','app'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id))}
+const isAdmin=()=>S.prof?.peran==='admin';
+const canReal=()=>['admin','verifikator'].includes(S.prof?.peran);
+
+/* ---------- auth ---------- */
+$('#lToggle').onclick=e=>{e.preventDefault();S.daftar=!S.daftar;$('#lTitle').textContent=S.daftar?'Daftar akun':'Masuk';$('#lBtn').textContent=S.daftar?'Daftar':'Masuk';$('#lNamaW').classList.toggle('hide',!S.daftar);$('#lToggle').textContent=S.daftar?'Sudah punya akun? Masuk':'Belum punya akun? Daftar'};
+$('#fLogin').onsubmit=async e=>{
+  e.preventDefault();const email=$('#lEmail').value.trim(),password=$('#lPass').value;$('#lMsg').textContent='Memproses…';
+  const r=S.daftar?await sb.auth.signUp({email,password,options:{data:{nama:$('#lNama').value.trim()}}}):await sb.auth.signInWithPassword({email,password});
+  if(r.error){$('#lMsg').textContent='Gagal: '+r.error.message;return}
+  if(S.daftar&&!r.data.session){$('#lMsg').textContent='Pendaftaran berhasil. Buka email Anda dan klik tautan konfirmasi, lalu masuk.';return}
+  $('#lMsg').textContent='';
+};
+window.keluar=async()=>{await sb.auth.signOut();D=null;S.prof=null;show('login')};
+sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>mulai(session),0)});
+let mulaiJalan=false;
+async function mulai(session){
+  if(!session){show('login');return}
+  if(mulaiJalan||(S.user?.id===session.user.id&&D))return;mulaiJalan=true;
+  try{
+    S.user=session.user;
+    const {data:p}=await sb.from('profil').select('*').eq('user_id',S.user.id).maybeSingle();
+    S.prof=p;
+    if(!p||!p.aktif){$('#wEmail').textContent=S.user.email;show('wait');return}
+    show('app');$('#who').textContent=(p.nama||p.email)+' · '+p.peran;
+    await muat();rute();
+  }finally{mulaiJalan=false}
+}
+
+/* ---------- data ---------- */
+async function semua(tabel,kol='*',order='id'){
+  let out=[],i=0;
+  for(;;){const {data,error}=await sb.from(tabel).select(kol).order(order).range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;i+=1000}
+  return out;
+}
+async function muat(){
+  $('#main').innerHTML='<p class="mut">Memuat data…</p>';
+  const [tujuan,sasaran,ind,unit,jab,ij,target,real]=await Promise.all([
+    semua('tujuan'),semua('sasaran'),semua('indikator'),semua('unit'),semua('jabatan'),
+    semua('indikator_jabatan','*','indikator_id'),semua('target'),semua('realisasi')]);
+  D={tujuan,sasaran,ind,unit,jab,ij,target,real};
+  D.sasById=Object.fromEntries(sasaran.map(s=>[s.id,s]));
+  D.unitById=Object.fromEntries(unit.map(u=>[u.id,u]));
+  D.jabById=Object.fromEntries(jab.map(j=>[j.id,j]));
+  D.indById=Object.fromEntries(ind.map(i=>[i.id,i]));
+  D.inst=unit.find(u=>u.jenis==='institut');
+  D.fak=unit.filter(u=>u.jenis!=='institut').sort((a,b)=>(a.urutan||0)-(b.urutan||0));
+}
+async function muatReal(){D.real=await semua('realisasi')}
+async function muatTarget(){D.target=await semua('target')}
+
+/* ---------- perhitungan ---------- */
+const TGT_EQ={TW1:['TW1','TAHUNAN'],TW2:['TW2','S1','TAHUNAN'],TW3:['TW3','TAHUNAN'],TW4:['TW4','S2','TAHUNAN'],S1:['S1','TW2','TAHUNAN'],S2:['S2','TW4','TAHUNAN'],TAHUNAN:['TAHUNAN','S2','TW4']};
+const REAL_EQ={TW1:['TW1'],TW2:['TW2','S1'],TW3:['TW3'],TW4:['TW4','S2','TAHUNAN'],S1:['S1','TW2'],S2:['S2','TW4','TAHUNAN'],TAHUNAN:['TAHUNAN','S2','TW4']};
+const uKey=u=>u==null?0:u;
+function tgt(id,tahun,jenis,per,unit){
+  const ind=D.indById[id];
+  for(const p of TGT_EQ[per]){
+    const t=D.target.find(x=>x.indikator_id===id&&x.tahun===tahun&&x.jenis===jenis&&x.periode===p&&uKey(x.unit_id)===uKey(unit));
+    if(t)return t;
+  }
+  // target unit belum ada: indikator persentase/rata-rata memakai target institut
+  if(unit!=null&&ind&&['Persentase gabungan','Rata-rata tertimbang'].includes(ind.metode_agregasi))return tgt(id,tahun,jenis,per,null);
+  return null;
+}
+function realRow(id,tahun,per,unit){
+  for(const p of REAL_EQ[per]){const r=D.real.find(x=>x.indikator_id===id&&x.tahun===tahun&&x.periode===p&&uKey(x.unit_id)===uKey(unit)&&x.status!=='ditolak');if(r)return r}
+  return null;
+}
+// realisasi institut: isian langsung, atau agregat dari unit sesuai metode
+function realInst(id,tahun,per){
+  const r=realRow(id,tahun,per,null);if(r)return {...r,agregat:false};
+  const ind=D.indById[id];const m=ind.metode_agregasi;
+  if(['Institut saja','Pendukung (tidak dijumlah)','Perlu ditentukan'].includes(m))return null;
+  const rs=D.fak.map(u=>realRow(id,tahun,per,u.id)).filter(x=>x&&x.nilai!=null);if(!rs.length)return null;
+  let nilai=null;
+  if(m.startsWith('Jumlah'))nilai=rs.reduce((a,x)=>a+Number(x.nilai),0);
+  else if(m==='Persentase gabungan'){const p=rs.reduce((a,x)=>a+(Number(x.pembilang)||0),0),q=rs.reduce((a,x)=>a+(Number(x.penyebut)||0),0);nilai=q?p/q*100:rs.reduce((a,x)=>a+Number(x.nilai),0)/rs.length}
+  else nilai=rs.reduce((a,x)=>a+Number(x.nilai),0)/rs.length;
+  return {nilai,agregat:true,jumlahUnit:rs.length};
+}
+function capaian(id,r,t){
+  if(!r||!t)return null;
+  if(t.nilai==null||r.nilai==null){
+    if(t.nilai_teks&&r.nilai_teks)return t.nilai_teks.trim().toLowerCase()===r.nilai_teks.trim().toLowerCase()?100:null;
+    return null;
+  }
+  const T=Number(t.nilai),R=Number(r.nilai);
+  let c;
+  if(D.indById[id].arah==='turun')c=R<=0?120:T/R*100;
+  else c=T===0?(R>0?120:100):R/T*100;
+  return Math.max(0,Math.min(120,Math.round(c*100)/100));
+}
+function kat(c){if(c==null)return['N','Belum dinilai'];if(c>100)return['SB','Sangat Baik'];if(c>=80)return['B','Baik'];if(c>=50)return['C','Cukup'];return['K','Kurang']}
+const pill=c=>{const[k,l]=kat(c);return `<span class="pill k-${k}">${l}</span>`};
+const tv=t=>!t?'–':t.nilai!=null?fmt(t.nilai):esc(t.nilai_teks);
+const rv=r=>!r?'–':r.nilai!=null?fmt(r.nilai):esc(r.nilai_teks);
+const KOL={SB:'var(--sb)',B:'var(--b)',C:'var(--c)',K:'var(--k)',N:'#c4c9cf'};
+const bar=(c,k)=>`<div class="bar"><i style="width:${Math.min(100,(c||0)/120*100)}%;background:${KOL[k||kat(c)[0]]}"></i></div>`;
+function hitungSemua(){
+  return D.ind.filter(i=>i.aktif!==false).map(i=>{const t=tgt(i.id,S.tahun,S.jenis,S.periode,null),r=realInst(i.id,S.tahun,S.periode);return {i,t,r,c:capaian(i.id,r,t)}});
+}
+
+/* ---------- navigasi ---------- */
+const MENU=[['dashboard','Dashboard'],['indikator','Indikator'],['verifikasi','Verifikasi',canReal],['laporan','Laporan'],['pengguna','Pengguna',isAdmin]];
+function rute(){
+  if(!D)return;
+  const h=(location.hash||'#dashboard').slice(1);const base=h.split('-')[0];
+  $('#nav').innerHTML=MENU.filter(m=>!m[2]||m[2]()).map(m=>`<a href="#${m[0]}" class="${(base===m[0]||(base==='ind'&&m[0]==='indikator'))?'on':''}">${m[1]}</a>`).join('');
+  try{
+    if(base==='ind')return vDetail(+h.split('-')[1]);
+    ({dashboard:vDash,indikator:vIndikator,verifikasi:vVerif,laporan:vLaporan,pengguna:vPengguna}[base]||vDash)();
+  }catch(err){console.error(err);$('#main').innerHTML='<p>Terjadi kesalahan: '+esc(err.message)+'</p>'}
+}
+window.addEventListener('hashchange',rute);
+function pilihan(){
+  return `<div class="toolbar noprint">
+  <label>Tahun<select id="pT">${[2025,2026,2027,2028,2029].map(y=>`<option ${y===S.tahun?'selected':''}>${y}</option>`).join('')}</select></label>
+  <label>Pembanding target<select id="pJ">${Object.entries(JENIS).map(([k,v])=>`<option value="${k}" ${k===S.jenis?'selected':''}>${v}</option>`).join('')}</select></label>
+  <label>Periode<select id="pP">${PER.map(p=>`<option ${p===S.periode?'selected':''}>${p}</option>`).join('')}</select></label>
+  <button class="ghost sm" id="pR">Muat ulang data</button></div>`;
+}
+function ikatPilihan(){
+  $('#pT').onchange=e=>{S.tahun=+e.target.value;rute()};$('#pJ').onchange=e=>{S.jenis=e.target.value;rute()};$('#pP').onchange=e=>{S.periode=e.target.value;rute()};
+  $('#pR').onclick=async()=>{await muat();rute();toast('Data dimuat ulang')};
+}
+
+/* ---------- dashboard ---------- */
+function vDash(){
+  const H=hitungSemua();const terisi=H.filter(x=>x.r);const dinilai=H.filter(x=>x.c!=null);
+  const rata=dinilai.length?dinilai.reduce((a,x)=>a+x.c,0)/dinilai.length:null;
+  const dist={SB:0,B:0,C:0,K:0,N:0};H.forEach(x=>dist[kat(x.c)[0]]++);
+  const perSas=D.sasaran.map(s=>{const xs=H.filter(x=>x.i.sasaran_id===s.id);const n=xs.filter(x=>x.c!=null);return {s,tot:xs.length,n:n.length,avg:n.length?n.reduce((a,x)=>a+x.c,0)/n.length:null}}).filter(x=>x.tot);
+  const rendah=dinilai.slice().sort((a,b)=>a.c-b.c).slice(0,10);
+  const perUnit=D.fak.map(u=>{const cs=D.ind.map(i=>{const r=realRow(i.id,S.tahun,S.periode,u.id);return r?capaian(i.id,r,tgt(i.id,S.tahun,S.jenis,S.periode,u.id)):null}).filter(c=>c!=null);return {u,n:cs.length,avg:cs.length?cs.reduce((a,c)=>a+c,0)/cs.length:null}}).sort((a,b)=>(b.avg??-1)-(a.avg??-1));
+  const judul=rata==null?`Belum ada realisasi ${S.periode} ${S.tahun} yang bisa dinilai`:`Rata-rata capaian ${S.periode} ${S.tahun}: ${fmt(rata,1)}% (${kat(rata)[1]})`;
+  $('#main').innerHTML=`${pilihan()}
+  <h1>${esc(judul)}</h1>
+  <p class="mut">Dibandingkan dengan target ${JENIS[S.jenis]}. ${terisi.length} dari ${H.length} indikator sudah ada realisasinya, ${dinilai.length} bisa dihitung capaiannya. Capaian dibatasi 0–120% (KMA 1807/2025).</p>
+  <style>.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0 20px}.kp div{border-radius:10px;padding:12px 14px;background:var(--soft)}.kp b{display:block;font-size:30px;font-weight:800;line-height:1.1}.kp .hl{background:var(--acc)}</style>
+  <div class="kp"><div class="hl"><b>${rata==null?'–':fmt(rata,1)+'%'}</b>rata-rata capaian</div>
+   ${[['SB','Sangat Baik'],['B','Baik'],['C','Cukup'],['K','Kurang'],['N','Belum dinilai']].map(([k,l])=>`<div><b style="color:${k==='N'?'var(--mut)':KOL[k]}">${dist[k]}</b>${l}</div>`).join('')}</div>
+  <div class="grid g2">
+   <div class="card"><h2>Capaian per sasaran</h2><div style="max-height:520px;overflow:auto">
+    ${perSas.map(x=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)"><div class="row" style="justify-content:space-between"><span class="small"><b>${esc(x.s.kode)}</b> ${esc(x.s.uraian)}</span><span class="small num"><b>${x.avg==null?'–':fmt(x.avg,1)+'%'}</b> · ${x.n}/${x.tot}</span></div>${bar(x.avg)}</div>`).join('')}
+   </div></div>
+   <div class="grid" style="align-content:start">
+    <div class="card"><h2>Peringkat unit</h2>${perUnit.map((x,n)=>`<div style="padding:6px 0"><div class="row" style="justify-content:space-between"><span><b>${n+1}.</b> ${esc(x.u.nama)}</span><span class="num"><b>${x.avg==null?'–':fmt(x.avg,1)+'%'}</b> <span class="mut small">${x.n} ind.</span></span></div>${bar(x.avg)}</div>`).join('')}
+     <p class="small mut">Rata-rata capaian dari realisasi yang diisi per unit.</p></div>
+    <div class="card"><h2>10 capaian terendah</h2>${rendah.length?`<table><tbody>${rendah.map(x=>`<tr><td class="small"><a href="#ind-${x.i.id}">${x.i.id}. ${esc(x.i.uraian)}</a></td><td class="num">${fmt(x.c,1)}%</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Belum ada data.</p>'}</div>
+   </div>
+  </div>`;
+  ikatPilihan();
+}
+
+/* ---------- daftar indikator ---------- */
+let F={q:'',sas:'',met:'',isi:''};
+function vIndikator(){
+  $('#main').innerHTML=`${pilihan()}
+  <div class="toolbar noprint">
+   <label>Cari<input id="fQ" placeholder="nomor, kode, atau kata" value="${esc(F.q)}" style="width:240px"></label>
+   <label>Sasaran<select id="fS"><option value="">Semua</option>${D.sasaran.map(s=>`<option value="${s.id}" ${String(s.id)===F.sas?'selected':''}>${esc(s.kode)}</option>`).join('')}</select></label>
+   <label>Metode agregasi<select id="fM"><option value="">Semua</option>${[...new Set(D.ind.map(i=>i.metode_agregasi))].map(m=>`<option ${m===F.met?'selected':''}>${esc(m)}</option>`).join('')}</select></label>
+   <label>Realisasi<select id="fI"><option value="">Semua</option><option value="ada" ${F.isi==='ada'?'selected':''}>Sudah diisi</option><option value="belum" ${F.isi==='belum'?'selected':''}>Belum diisi</option></select></label>
+  </div><p id="fN" class="small mut"></p>
+  <div class="scroll"><table><thead><tr><th>No</th><th>Indikator</th><th>Satuan</th><th>Metode</th><th class="num">Target ${JENIS[S.jenis]}</th><th class="num">Realisasi</th><th class="num">Capaian</th><th></th></tr></thead><tbody id="fB"></tbody></table></div>`;
+  ikatPilihan();
+  const H=hitungSemua();
+  const isi=()=>{
+    const q=F.q.toLowerCase();
+    const xs=H.filter(x=>(!q||(x.i.id+' '+x.i.kode_renstra+' '+x.i.kode_iku+' '+x.i.uraian).toLowerCase().includes(q))&&(!F.sas||String(x.i.sasaran_id)===F.sas)&&(!F.met||x.i.metode_agregasi===F.met)&&(!F.isi||(F.isi==='ada')===!!x.r));
+    $('#fN').textContent=xs.length+' indikator';
+    $('#fB').innerHTML=xs.map(x=>`<tr><td>${x.i.id}</td><td><a href="#ind-${x.i.id}">${esc(x.i.uraian)}</a><div class="small mut">${esc(x.i.kode_iku||'')} · ${esc(D.sasById[x.i.sasaran_id]?.kode||'')}${x.i.catatan_verifikasi?' · <span style="color:var(--k)">perlu verifikasi</span>':''}</div></td><td>${esc(x.i.satuan)}</td><td class="small">${esc(x.i.metode_agregasi)}</td><td class="num">${tv(x.t)}</td><td class="num">${rv(x.r)}${x.r?.agregat?'<div class="small mut">agregat unit</div>':''}</td><td class="num">${x.c==null?'–':fmt(x.c,1)+'%'}</td><td>${pill(x.c)}</td></tr>`).join('');
+  };
+  $('#fQ').oninput=e=>{F.q=e.target.value;isi()};$('#fS').onchange=e=>{F.sas=e.target.value;isi()};$('#fM').onchange=e=>{F.met=e.target.value;isi()};$('#fI').onchange=e=>{F.isi=e.target.value;isi()};
+  isi();
+}
+
+/* ---------- detail indikator ---------- */
+const optUnit=(sel)=>`<option value="">${esc(D.inst?.nama||'Institut')}</option>`+D.fak.map(u=>`<option value="${u.id}" ${String(u.id)===String(sel??'')?'selected':''}>${esc(u.nama)}</option>`).join('');
+const namaUnit=u=>u==null?'Institut':(D.unitById[u]?.kode||u);
+async function vDetail(id){
+  const i=D.indById[id];if(!i){$('#main').innerHTML='<p>Indikator tidak ditemukan.</p>';return}
+  const sas=D.sasById[i.sasaran_id];const pic=D.ij.filter(x=>x.indikator_id===id).map(x=>D.jabById[x.jabatan_id]?.nama).filter(Boolean);
+  const tg=D.target.filter(t=>t.indikator_id===id).sort((a,b)=>a.tahun-b.tahun||a.jenis.localeCompare(b.jenis)||PER.indexOf(a.periode)-PER.indexOf(b.periode)||uKey(a.unit_id)-uKey(b.unit_id));
+  const rl=D.real.filter(r=>r.indikator_id===id).sort((a,b)=>b.tahun-a.tahun||PER.indexOf(a.periode)-PER.indexOf(b.periode)||uKey(a.unit_id)-uKey(b.unit_id));
+  let bukti=[];
+  if(rl.length){const {data}=await sb.from('bukti').select('*').in('realisasi_id',rl.map(r=>r.id));bukti=data||[]}
+  const prev=D.indById[id-1],next=D.indById[id+1];
+  $('#main').innerHTML=`
+  <div class="row noprint" style="justify-content:space-between;margin-bottom:10px"><a href="#indikator">← Daftar indikator</a><span class="row">${prev?`<a href="#ind-${prev.id}">‹ ${prev.id}</a>`:''}${next?`<a href="#ind-${next.id}">${next.id} ›</a>`:''}</span></div>
+  <p class="small mut">${esc(sas?.kode)} · ${esc(sas?.uraian)}</p>
+  <h1>${i.id}. ${esc(i.uraian)}</h1>
+  <style>.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 16px;margin:12px 0 20px}.dl div{font-size:13px}.dl b{display:block;font-size:12px;color:var(--mut)}</style>
+  <div class="dl">
+   <div><b>Kode Renstra</b>${esc(i.kode_renstra)}</div><div><b>Kode IKU</b>${esc(i.kode_iku)}</div><div><b>Satuan</b>${esc(i.satuan)}</div>
+   <div><b>Baseline 2024</b>${esc(i.baseline)}</div><div><b>Status cascading</b>${esc(i.status_cascading)}</div><div><b>Metode agregasi</b>${esc(i.metode_agregasi)}</div>
+   <div><b>Arah</b>${i.arah==='turun'?'Turun (makin kecil makin baik)':'Naik'}</div><div><b>Frekuensi</b>${esc(i.frekuensi)}</div>
+   <div><b>No. di Perkin 2025 / 2026</b>${esc(i.perkin_2025||'–')} / ${esc(i.perkin_2026||'–')}</div>
+  </div>
+  ${i.catatan_verifikasi?`<p class="card small" style="background:#fff8dc;border-color:#f0dc8a"><b>Catatan verifikasi:</b> ${esc(i.catatan_verifikasi)}</p>`:''}
+  <p class="small"><b>Penanggung jawab (PIC):</b> ${pic.map(esc).join(', ')||'–'}</p>
+  <div class="grid g2" style="margin-top:16px">
+   <div class="card"><h2>Target</h2>
+    <div class="scroll" style="max-height:360px;overflow:auto"><table><thead><tr><th>Tahun</th><th>Jenis</th><th>Periode</th><th>Unit</th><th class="num">Nilai</th>${isAdmin()?'<th></th>':''}</tr></thead><tbody>
+    ${tg.map(t=>`<tr><td>${t.tahun}</td><td>${JENIS[t.jenis]}</td><td>${t.periode}</td><td>${esc(namaUnit(t.unit_id))}</td><td class="num">${tv(t)}</td>${isAdmin()?`<td><button class="ghost sm" data-et="${t.id}">Ubah</button></td>`:''}</tr>`).join('')||'<tr><td colspan="6" class="mut">Belum ada target.</td></tr>'}
+    </tbody></table></div>
+    ${isAdmin()?`<h3 style="margin-top:14px" id="tH">Tambah / ubah target</h3>
+    <form id="fT" class="row"><input type="hidden" id="tId">
+     <select id="tTh">${[2025,2026,2027,2028,2029].map(y=>`<option ${y===S.tahun?'selected':''}>${y}</option>`).join('')}</select>
+     <select id="tJ">${Object.entries(JENIS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+     <select id="tP">${PER.map(p=>`<option ${p==='TAHUNAN'?'selected':''}>${p}</option>`).join('')}</select>
+     <select id="tU">${optUnit()}</select>
+     <input id="tN" placeholder="angka atau teks" style="width:140px">
+     <button>Simpan</button><button type="button" class="ghost" id="tX">Batal</button></form>
+    <p class="small mut">Setiap perubahan target tercatat di riwayat perubahan.</p>`:''}
+   </div>
+   <div class="card"><h2>Realisasi</h2>
+    <div class="scroll"><table><thead><tr><th>Tahun</th><th>Periode</th><th>Unit</th><th class="num">Nilai</th><th class="num">Capaian</th><th>Status</th>${canReal()?'<th></th>':''}</tr></thead><tbody>
+    ${rl.map(r=>{const c=capaian(id,r,tgt(id,r.tahun,S.jenis,r.periode,r.unit_id));const bs=bukti.filter(b=>b.realisasi_id===r.id);return `<tr><td>${r.tahun}</td><td>${r.periode}</td><td>${esc(namaUnit(r.unit_id))}</td><td class="num">${rv(r)}${r.pembilang!=null?`<div class="small mut">${fmt(r.pembilang)}/${fmt(r.penyebut)}</div>`:''}</td><td class="num">${c==null?'–':fmt(c,1)+'%'}</td><td><span class="small">${STAT[r.status]}</span>${r.catatan_verifikator?`<div class="small mut">${esc(r.catatan_verifikator)}</div>`:''}</td>${canReal()?`<td><button class="ghost sm" data-er="${r.id}">Ubah</button></td>`:''}</tr>
+     ${r.keterangan||bs.length?`<tr><td></td><td colspan="6" class="small">${r.keterangan?esc(r.keterangan)+'<br>':''}${bs.map(b=>b.storage_path?`<a href="#" data-bk="${esc(b.storage_path)}">📎 ${esc(b.nama)}</a>`:`<a href="${esc(b.tautan)}" target="_blank" rel="noopener">🔗 ${esc(b.nama||b.tautan)}</a>`).join(' · ')}</td></tr>`:''}`}).join('')||'<tr><td colspan="7" class="mut">Belum ada realisasi.</td></tr>'}
+    </tbody></table></div>
+    ${canReal()?`<h3 style="margin-top:14px" id="rH">Isi realisasi</h3>
+    <form id="fR" class="grid" style="gap:8px"><input type="hidden" id="rId">
+     <div class="row"><select id="rTh">${[2025,2026,2027,2028,2029].map(y=>`<option ${y===S.tahun?'selected':''}>${y}</option>`).join('')}</select>
+      <select id="rP">${PER.map(p=>`<option ${p===S.periode?'selected':''}>${p}</option>`).join('')}</select><select id="rU">${optUnit()}</select></div>
+     <div class="row"><input id="rPb" placeholder="pembilang" style="width:120px"><span>/</span><input id="rPy" placeholder="penyebut" style="width:120px"><span class="small mut">isi bila nilai berupa persentase</span></div>
+     <div class="row"><input id="rN" placeholder="nilai realisasi (angka atau teks)" style="flex:1 1 220px"><select id="rS">${Object.entries(STAT).map(([k,v])=>`<option value="${k}" ${k==='diajukan'?'selected':''}>${v}</option>`).join('')}</select></div>
+     <textarea id="rK" rows="2" placeholder="keterangan / analisis singkat"></textarea>
+     <div class="row"><span class="small"><b>Bukti dukung:</b></span><input type="file" id="rF" multiple><input id="rL" placeholder="atau tautan (Google Drive, dll.)" style="flex:1 1 200px"></div>
+     <div class="row"><button>Simpan realisasi</button><button type="button" class="ghost" id="rX">Batal</button></div></form>`:''}
+   </div>
+  </div>`;
+  // bukti
+  document.querySelectorAll('[data-bk]').forEach(a=>a.onclick=async e=>{e.preventDefault();const {data,error}=await sb.storage.from('bukti').createSignedUrl(a.dataset.bk,600);if(error)return toast(error.message);window.open(data.signedUrl,'_blank','noopener')});
+  // target
+  if(isAdmin()){
+    const resetT=()=>{$('#tId').value='';$('#tN').value='';$('#tH').textContent='Tambah / ubah target'};
+    document.querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>{const t=D.target.find(x=>x.id==b.dataset.et);$('#tId').value=t.id;$('#tTh').value=t.tahun;$('#tJ').value=t.jenis;$('#tP').value=t.periode;$('#tU').value=t.unit_id??'';$('#tN').value=t.nilai!=null?String(t.nilai).replace('.',','):t.nilai_teks||'';$('#tH').textContent='Ubah target';$('#tN').focus()});
+    $('#tX').onclick=resetT;
+    $('#fT').onsubmit=async e=>{e.preventDefault();
+      const raw=$('#tN').value.trim();const n=toNum(raw);
+      const row={indikator_id:id,tahun:+$('#tTh').value,jenis:$('#tJ').value,periode:$('#tP').value,unit_id:$('#tU').value?+$('#tU').value:null,nilai:n,nilai_teks:n==null&&raw?raw:null,diubah_oleh:S.user.id};
+      let eid=$('#tId').value;
+      if(!eid){const ex=D.target.find(x=>x.indikator_id===id&&x.tahun===row.tahun&&x.jenis===row.jenis&&x.periode===row.periode&&uKey(x.unit_id)===uKey(row.unit_id));if(ex)eid=ex.id}
+      const q=eid?sb.from('target').update(row).eq('id',eid):sb.from('target').insert(row);
+      const {error}=await q;if(error)return toast('Gagal: '+error.message);
+      await muatTarget();toast('Target tersimpan');vDetail(id);
+    };
+  }
+  // realisasi
+  if(canReal()){
+    const hitungPersen=()=>{const p=toNum($('#rPb').value),q=toNum($('#rPy').value);if(p!=null&&q)$('#rN').value=String(Math.round(p/q*10000)/100).replace('.',',')};
+    $('#rPb').oninput=hitungPersen;$('#rPy').oninput=hitungPersen;
+    document.querySelectorAll('[data-er]').forEach(b=>b.onclick=()=>{const r=D.real.find(x=>x.id==b.dataset.er);$('#rId').value=r.id;$('#rTh').value=r.tahun;$('#rP').value=r.periode;$('#rU').value=r.unit_id??'';$('#rPb').value=r.pembilang??'';$('#rPy').value=r.penyebut??'';$('#rN').value=r.nilai!=null?String(r.nilai).replace('.',','):r.nilai_teks||'';$('#rS').value=r.status;$('#rK').value=r.keterangan||'';$('#rH').textContent='Ubah realisasi';$('#rN').focus()});
+    $('#rX').onclick=()=>{$('#fR').reset();$('#rId').value='';$('#rH').textContent='Isi realisasi'};
+    $('#fR').onsubmit=async e=>{e.preventDefault();
+      const btn=e.submitter;btn.disabled=true;
+      try{
+        const raw=$('#rN').value.trim();const n=toNum(raw);
+        if(!raw)return toast('Nilai realisasi belum diisi');
+        const row={indikator_id:id,tahun:+$('#rTh').value,periode:$('#rP').value,unit_id:$('#rU').value?+$('#rU').value:null,nilai:n,nilai_teks:n==null?raw:null,pembilang:toNum($('#rPb').value),penyebut:toNum($('#rPy').value),keterangan:$('#rK').value.trim()||null,status:$('#rS').value,diisi_oleh:S.user.id};
+        if(row.status==='diverifikasi')row.diverifikasi_oleh=S.user.id;
+        let eid=$('#rId').value;
+        if(!eid){const ex=D.real.find(x=>x.indikator_id===id&&x.tahun===row.tahun&&x.periode===row.periode&&uKey(x.unit_id)===uKey(row.unit_id));if(ex)eid=ex.id}
+        const q=eid?sb.from('realisasi').update(row).eq('id',eid).select().single():sb.from('realisasi').insert(row).select().single();
+        const {data:rs,error}=await q;if(error)return toast('Gagal: '+error.message);
+        for(const f of $('#rF').files){
+          const path=`${id}/${rs.id}/${Date.now()}-${f.name.replace(/[^\w.\-]+/g,'_')}`;
+          const up=await sb.storage.from('bukti').upload(path,f);if(up.error){toast('Unggah '+f.name+' gagal: '+up.error.message);continue}
+          await sb.from('bukti').insert({realisasi_id:rs.id,nama:f.name,storage_path:path,diunggah_oleh:S.user.id});
+        }
+        const l=$('#rL').value.trim();if(l)await sb.from('bukti').insert({realisasi_id:rs.id,nama:l,tautan:l,diunggah_oleh:S.user.id});
+        await muatReal();toast('Realisasi tersimpan');vDetail(id);
+      }finally{btn.disabled=false}
+    };
+  }
+}
+
+/* ---------- verifikasi ---------- */
+function vVerif(){
+  if(!canReal()){$('#main').innerHTML='<p>Halaman ini untuk admin dan verifikator.</p>';return}
+  const xs=D.real.filter(r=>r.status==='diajukan').sort((a,b)=>a.indikator_id-b.indikator_id);
+  $('#main').innerHTML=`<h1>${xs.length} realisasi menunggu verifikasi</h1>
+  <div class="scroll"><table><thead><tr><th>Indikator</th><th>Tahun</th><th>Periode</th><th>Unit</th><th class="num">Nilai</th><th>Catatan verifikator</th><th></th></tr></thead><tbody>
+  ${xs.map(r=>`<tr><td><a href="#ind-${r.indikator_id}">${r.indikator_id}. ${esc(D.indById[r.indikator_id]?.uraian)}</a>${r.keterangan?`<div class="small mut">${esc(r.keterangan)}</div>`:''}</td><td>${r.tahun}</td><td>${r.periode}</td><td>${esc(namaUnit(r.unit_id))}</td><td class="num">${rv(r)}</td><td><input id="cv${r.id}" style="width:180px"></td><td class="row"><button class="sm" data-v="${r.id}" data-s="diverifikasi">Setujui</button><button class="sm ghost" data-v="${r.id}" data-s="ditolak">Tolak</button></td></tr>`).join('')||'<tr><td colspan="7" class="mut">Tidak ada.</td></tr>'}
+  </tbody></table></div>`;
+  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{
+    const {error}=await sb.from('realisasi').update({status:b.dataset.s,catatan_verifikator:$('#cv'+b.dataset.v).value.trim()||null,diverifikasi_oleh:S.user.id}).eq('id',b.dataset.v);
+    if(error)return toast('Gagal: '+error.message);await muatReal();toast('Status diperbarui');vVerif();
+  });
+}
+
+/* ---------- laporan ---------- */
+function vLaporan(){
+  const H=hitungSemua();
+  const tuj=Object.fromEntries(D.tujuan.map(t=>[t.id,t]));
+  $('#main').innerHTML=`${pilihan()}
+  <div class="row noprint" style="margin-bottom:12px"><button id="lCsv">Unduh CSV</button><button class="ghost" onclick="print()">Cetak / simpan PDF</button></div>
+  <h1>Laporan Capaian Kinerja IAIN Ternate ${S.periode} ${S.tahun}</h1>
+  <p class="mut">Target pembanding: ${JENIS[S.jenis]}. Capaian = realisasi ÷ target (arah turun: target ÷ realisasi), dibatasi 0–120%. Kategori: Sangat Baik &gt;100%, Baik 80–100%, Cukup 50–79,99%, Kurang &lt;50%.</p>
+  <div class="scroll"><table><thead><tr><th>No</th><th>Sasaran / Indikator</th><th>Satuan</th><th class="num">Target</th><th class="num">Realisasi</th><th class="num">Capaian</th><th>Kategori</th></tr></thead><tbody>
+  ${D.sasaran.map(s=>{const xs=H.filter(x=>x.i.sasaran_id===s.id);if(!xs.length)return'';return `<tr><td colspan="7" style="background:#fffbe6"><b>${esc(s.kode)}</b> ${esc(s.uraian)} <span class="small mut">(${esc(tuj[s.tujuan_id]?.kode||'')})</span></td></tr>`+xs.map(x=>`<tr><td>${x.i.id}</td><td>${esc(x.i.uraian)}</td><td>${esc(x.i.satuan)}</td><td class="num">${tv(x.t)}</td><td class="num">${rv(x.r)}</td><td class="num">${x.c==null?'–':fmt(x.c,1)+'%'}</td><td>${pill(x.c)}</td></tr>`).join('')}).join('')}
+  </tbody></table></div>`;
+  ikatPilihan();
+  $('#lCsv').onclick=()=>{
+    const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    const rows=[['No','Kode Renstra','Kode IKU','Sasaran','Indikator','Satuan','Target','Realisasi','Capaian (%)','Kategori']].concat(H.map(x=>[x.i.id,x.i.kode_renstra,x.i.kode_iku,D.sasById[x.i.sasaran_id]?.kode,x.i.uraian,x.i.satuan,x.t?(x.t.nilai??x.t.nilai_teks):'',x.r?(x.r.nilai??x.r.nilai_teks):'',x.c??'',x.c==null?'':kat(x.c)[1]]));
+    const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\n')],{type:'text/csv'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`capaian-iku-${S.tahun}-${S.periode}-${S.jenis}.csv`;a.click();
+  };
+}
+
+/* ---------- pengguna ---------- */
+async function vPengguna(){
+  if(!isAdmin()){$('#main').innerHTML='<p>Halaman ini khusus admin.</p>';return}
+  const [{data:ps},{data:log}]=await Promise.all([sb.from('profil').select('*').order('dibuat_pada'),sb.from('log_perubahan').select('*').order('waktu',{ascending:false}).limit(50)]);
+  const nm=Object.fromEntries((ps||[]).map(p=>[p.user_id,p.nama||p.email]));
+  $('#main').innerHTML=`<h1>Pengguna</h1><p class="mut">Pengguna baru mendaftar sendiri dari halaman masuk, lalu diaktifkan di sini.</p>
+  <div class="scroll"><table><thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Unit</th><th>Aktif</th><th></th></tr></thead><tbody>
+  ${(ps||[]).map(p=>`<tr><td><input id="pn${p.user_id}" value="${esc(p.nama)}" style="width:170px"></td><td class="small">${esc(p.email)}</td>
+   <td><select id="pp${p.user_id}">${['admin','verifikator','pimpinan','unit','tamu'].map(r=>`<option ${r===p.peran?'selected':''}>${r}</option>`).join('')}</select></td>
+   <td><select id="pu${p.user_id}">${optUnit(p.unit_id)}</select></td><td><input type="checkbox" id="pa${p.user_id}" ${p.aktif?'checked':''} style="min-height:auto;width:20px;height:20px"></td>
+   <td><button class="sm" data-p="${p.user_id}">Simpan</button></td></tr>`).join('')}
+  </tbody></table></div>
+  <h2 style="margin-top:28px">Riwayat perubahan terakhir</h2>
+  <div class="scroll"><table><thead><tr><th>Waktu</th><th>Oleh</th><th>Tabel</th><th>Aksi</th><th>Perubahan</th></tr></thead><tbody>
+  ${(log||[]).map(l=>{const a=l.data_lama||{},b=l.data_baru||{};const ks=['nilai','nilai_teks','status','periode','tahun','jenis','unit_id'].filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k]));return `<tr><td class="small">${new Date(l.waktu).toLocaleString('id-ID')}</td><td class="small">${esc(nm[l.oleh]||'–')}</td><td>${esc(l.tabel)}</td><td>${esc(l.aksi)}</td><td class="small">ind. ${esc((b.indikator_id??a.indikator_id??b.id??''))}: ${ks.map(k=>`${k} ${esc(a[k]??'–')} → ${esc(b[k]??'–')}`).join('; ')}</td></tr>`}).join('')||'<tr><td colspan="5" class="mut">Belum ada.</td></tr>'}
+  </tbody></table></div>`;
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{const u=b.dataset.p;
+    const {error}=await sb.from('profil').update({nama:$('#pn'+u).value.trim()||null,peran:$('#pp'+u).value,unit_id:$('#pu'+u).value?+$('#pu'+u).value:null,aktif:$('#pa'+u).checked}).eq('user_id',u);
+    toast(error?'Gagal: '+error.message:'Pengguna diperbarui')});
+}
+}
+</script>
+</body>
+</html>
