@@ -129,7 +129,7 @@ th{font-size:12.5px;color:var(--mut);font-weight:700;background:var(--soft);posi
       <path d="M322 130l44 20-26 14-44-20Z" fill="#dbe6f2" stroke="#7e9ec2" stroke-width="2"/>
       <path d="M40 236l34 16-20 11-34-16Z" fill="#dbe6f2" stroke="#7e9ec2" stroke-width="2"/>
     </svg>
-    <div><h1>E-IKU IAIN TERNATE</h1><div class="fig"><span><b>217</b>indikator Renstra</span><span><b>40</b>sasaran</span><span><b>6</b>unit</span></div></div>
+    <div><h1>E-IKU IAIN TERNATE</h1><div class="fig"><span><b>217</b>indikator Renstra</span><span><b>40</b>sasaran</span><span><b>17</b>unit</span></div></div>
   </div>
 </div></section>
 
@@ -249,10 +249,30 @@ async function muat(){
   D.jabById=Object.fromEntries(jab.map(j=>[j.id,j]));
   D.indById=Object.fromEntries(ind.map(i=>[i.id,i]));
   D.inst=unit.find(u=>u.jenis==='institut');
-  D.fak=unit.filter(u=>u.jenis!=='institut').sort((a,b)=>(a.urutan||0)-(b.urutan||0));
+  bagiUnit(D);
 }
 async function muatReal(){D.real=await semua('realisasi')}
 async function muatTarget(){D.target=await semua('target')}
+
+/* ---------- unit ---------- */
+// hanya fakultas & pasca yang dijumlahkan ke institut; unit lain punya capaian sendiri
+function bagiUnit(d){
+  const urut=(a,b)=>(a.urutan||0)-(b.urutan||0);
+  d.fak=d.unit.filter(u=>['fakultas','pascasarjana'].includes(u.jenis)).sort(urut);
+  d.lain=d.unit.filter(u=>!['institut','fakultas','pascasarjana'].includes(u.jenis)).sort(urut);
+}
+function capaianUnit(u,tahun,per,jenis){
+  const cs=[];let tot=0;
+  for(const i of D.ind){
+    const t=tgt(i.id,tahun,jenis,per,u.id);
+    // unit non-fakultas hanya dihitung atas indikator yang targetnya memang miliknya
+    if(t&&(D.fak.includes(u)||t.unit_id===u.id))tot++;
+    const r=realRow(i.id,tahun,per,u.id);if(!r)continue;
+    const c=capaian(i.id,r,t);if(c!=null)cs.push(c);
+  }
+  return {u,n:cs.length,tot,avg:cs.length?cs.reduce((a,c)=>a+c,0)/cs.length:null};
+}
+const namaBaris=u=>(u.induk_id?'<span class="mut">↳</span> ':'')+esc(u.nama);
 
 /* ---------- perhitungan ---------- */
 const TGT_EQ={TW1:['TW1','TAHUNAN'],TW2:['TW2','S1','TAHUNAN'],TW3:['TW3','TAHUNAN'],TW4:['TW4','S2','TAHUNAN'],S1:['S1','TW2','TAHUNAN'],S2:['S2','TW4','TAHUNAN'],TAHUNAN:['TAHUNAN','S2','TW4']};
@@ -270,6 +290,11 @@ function tgt(id,tahun,jenis,per,unit){
 }
 function realRow(id,tahun,per,unit){
   for(const p of REAL_EQ[per]){const r=D.real.find(x=>x.indikator_id===id&&x.tahun===tahun&&x.periode===p&&uKey(x.unit_id)===uKey(unit)&&x.status!=='ditolak');if(r)return r}
+  // induk belum mengisi: pakai isian sub-unitnya bila nilainya seragam (tidak pernah dijumlah)
+  if(unit!=null){
+    const rs=D.unit.filter(u=>u.induk_id===unit).map(u=>realRow(id,tahun,per,u.id)).filter(Boolean);
+    if(rs.length&&rs.every(x=>String(x.nilai)===String(rs[0].nilai)&&x.nilai_teks===rs[0].nilai_teks))return {...rs[0],dariSub:true};
+  }
   return null;
 }
 // realisasi institut: isian langsung, atau agregat dari unit sesuai metode
@@ -322,15 +347,16 @@ function beranda(){show('home');H0.cache={};isiBeranda()}
 function hitungPublik(P,tahun,periode){
   const lamaD=D,lamaS={tahun:S.tahun,periode:S.periode,jenis:S.jenis};
   try{
-    D={...P,indById:Object.fromEntries(P.ind.map(i=>[i.id,i])),fak:P.unit.filter(u=>u.jenis!=='institut').sort((a,b)=>(a.urutan||0)-(b.urutan||0))};
+    D={...P,indById:Object.fromEntries(P.ind.map(i=>[i.id,i]))};bagiUnit(D);
     S.tahun=tahun;S.periode=periode;
     const rerata=xs=>xs.length?xs.reduce((a,c)=>a+c,0)/xs.length:null;
     const per={};for(const j of ['perkin','iku','renstra']){S.jenis=j;per[j]=hitungSemua()}
     const H=per.iku;
     const sas=D.sasaran.map(s=>{const xs=H.filter(x=>x.i.sasaran_id===s.id);const n=xs.filter(x=>x.c!=null).map(x=>x.c);return {s,tot:xs.length,n:n.length,avg:rerata(n)}}).filter(x=>x.tot);
-    const unit=D.fak.map(u=>{const cs=D.ind.map(i=>{const r=realRow(i.id,tahun,periode,u.id);return r?capaian(i.id,r,tgt(i.id,tahun,'iku',periode,u.id)):null}).filter(c=>c!=null);return {u,n:cs.length,avg:rerata(cs)}}).sort((a,b)=>(b.avg??-1)-(a.avg??-1));
+    const unit=D.fak.map(u=>capaianUnit(u,tahun,periode,'iku')).sort((a,b)=>(b.avg??-1)-(a.avg??-1));
+    const lain=D.lain.map(u=>capaianUnit(u,tahun,periode,'iku'));
     const rata={};for(const j in per)rata[j]=rerata(per[j].filter(x=>x.c!=null).map(x=>x.c));
-    return {H,sas,unit,rata};
+    return {H,sas,unit,lain,rata};
   }finally{D=lamaD;Object.assign(S,lamaS)}
 }
 function cincin(rata){
@@ -347,15 +373,17 @@ async function isiBeranda(){
     H0.cache[tahun]=data;
   }
   if(tahun!==H0.tahun||periode!==H0.periode)return;
-  const {H,sas,unit,rata}=hitungPublik(H0.cache[tahun],tahun,periode);
+  const {H,sas,unit,lain,rata}=hitungPublik(H0.cache[tahun],tahun,periode);
   const rendah=H.filter(x=>x.c!=null).sort((a,b)=>a.c-b.c).slice(0,10);
   const angka=v=>v==null?'–':`<span class="nilai">${fmt(v,2)}%</span>`;
   const tabel=(kepala,baris)=>`<div class="scroll"><table><thead><tr>${kepala.map(k=>`<th>${k}</th>`).join('')}</tr></thead><tbody>${baris}</tbody></table></div>`;
+  const tabelUnit=(xs,nomor)=>tabel([...(nomor?['#']:[]),'Unit','Dinilai','Nilai IKU','Predikat'],xs.map((x,n)=>`<tr>${nomor?`<td>${n+1}</td>`:''}<td>${namaBaris(x.u)}</td><td class="num">${x.n}/${x.tot}</td><td class="num">${angka(x.avg)}</td><td>${pill(x.avg)}</td></tr>`).join(''));
   $('#hIsi').innerHTML=`<div class="duakol">
     <div><h3>Capaian IKU Institut</h3>${cincin(rata)}</div>
     <div><h3>10 Capaian Indikator Terendah</h3>${tabel(['No','Uraian','Capaian'],rendah.map((x,n)=>`<tr><td>${n+1}</td><td>${esc(x.i.uraian)}</td><td class="num">${fmt(x.c,2)}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">Belum ada realisasi terverifikasi pada periode ini.</td></tr>')}</div>
   </div>
-  <h3>Capaian per Unit</h3>${tabel(['#','Unit','Indikator dinilai','Nilai IKU','Predikat'],unit.map((x,n)=>`<tr><td>${n+1}</td><td>${esc(x.u.nama)}</td><td class="num">${x.n}</td><td class="num">${angka(x.avg)}</td><td>${pill(x.avg)}</td></tr>`).join(''))}
+  <h3>Capaian Fakultas dan Pascasarjana</h3>${tabelUnit(unit,true)}
+  <h3 style="margin-top:28px">Capaian Lembaga, Biro, dan UPT</h3>${tabelUnit(lain,false)}
   <h3 style="margin-top:28px">Capaian per Sasaran</h3><p class="small mut" style="text-align:center">Total ${sas.length} sasaran</p>${tabel(['Kode','Sasaran','Dinilai','Nilai IKU','Predikat'],sas.map(x=>`<tr><td class="small">${esc(x.s.kode)}</td><td>${esc(x.s.uraian)}</td><td class="num">${x.n}/${x.tot}</td><td class="num">${angka(x.avg)}</td><td>${pill(x.avg)}</td></tr>`).join(''))}`;
 }
 
@@ -397,7 +425,8 @@ function vDash(){
   const dist={SB:0,B:0,C:0,K:0,N:0};H.forEach(x=>dist[kat(x.c)[0]]++);
   const perSas=D.sasaran.map(s=>{const xs=H.filter(x=>x.i.sasaran_id===s.id);const n=xs.filter(x=>x.c!=null);return {s,tot:xs.length,n:n.length,avg:n.length?n.reduce((a,x)=>a+x.c,0)/n.length:null}}).filter(x=>x.tot);
   const rendah=dinilai.slice().sort((a,b)=>a.c-b.c).slice(0,10);
-  const perUnit=D.fak.map(u=>{const cs=D.ind.map(i=>{const r=realRow(i.id,S.tahun,S.periode,u.id);return r?capaian(i.id,r,tgt(i.id,S.tahun,S.jenis,S.periode,u.id)):null}).filter(c=>c!=null);return {u,n:cs.length,avg:cs.length?cs.reduce((a,c)=>a+c,0)/cs.length:null}}).sort((a,b)=>(b.avg??-1)-(a.avg??-1));
+  const perUnit=D.fak.map(u=>capaianUnit(u,S.tahun,S.periode,S.jenis)).sort((a,b)=>(b.avg??-1)-(a.avg??-1));
+  const perLain=D.lain.map(u=>capaianUnit(u,S.tahun,S.periode,S.jenis));
   const judul=rata==null?`Belum ada realisasi ${S.periode} ${S.tahun} yang bisa dinilai`:`Rata-rata capaian ${S.periode} ${S.tahun}: ${fmt(rata,1)}% (${kat(rata)[1]})`;
   const persen=H.length?terisi.length/H.length*100:0;
   const antre=D.real.filter(r=>r.status==='diajukan').length;
@@ -429,6 +458,7 @@ function vDash(){
      <div class="card"><h2>Peringkat unit</h2><table class="unit"><tbody>${perUnit.map((x,n)=>`<tr><td>${n+1}. ${esc(x.u.nama)}</td><td class="num">${x.n} ind.</td><td class="num"><b>${x.avg==null?'–':fmt(x.avg,1)+'%'}</b></td></tr>`).join('')}</tbody></table></div>
      <div class="card"><h2>Efisiensi keseluruhan</h2><div class="duo">${donat((rata||0)/1.2,'var(--navy)',rata==null?'–':fmt(rata,1)+'%','Capaian (skala 120%)')}${donat(persen,'var(--acc)',fmt(persen,0)+'%','Indikator terisi')}</div></div>
     </div>
+    <div class="card"><h2>Lembaga, biro, dan UPT</h2><div class="scroll"><table><thead><tr><th>Unit</th><th class="num">Dinilai</th><th class="num">Capaian</th></tr></thead><tbody>${perLain.map(x=>`<tr><td>${namaBaris(x.u)}</td><td class="num">${x.n}/${x.tot}</td><td class="num"><b>${x.avg==null?'–':fmt(x.avg,1)+'%'}</b></td></tr>`).join('')}</tbody></table></div></div>
     <div class="card"><h2>Capaian per sasaran</h2><div style="max-height:420px;overflow:auto">
      ${perSas.map(x=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:start"><span class="small"><b>${esc(x.s.kode)}</b> ${esc(x.s.uraian)}</span><span class="small num"><b>${x.avg==null?'–':fmt(x.avg,1)+'%'}</b> · ${x.n}/${x.tot}</span></div>${bar(x.avg)}</div>`).join('')}
     </div></div>
@@ -437,7 +467,7 @@ function vDash(){
    <div class="card"><h2>Indikator per kategori</h2>${[['SB','Sangat Baik'],['B','Baik'],['C','Cukup'],['K','Kurang'],['N','Belum dinilai']].map(([k,l])=>`<div class="umum"><span>${l}</span>${donat(H.length?dist[k]/H.length*100:0,KOL[k],dist[k],l)}</div>`).join('')}</div>
   </div>
   <h2 style="margin-top:20px">Ringkasan data</h2>
-  <div class="petaks">${petak('indikator',H.length,'indikator','#indikator')}${petak('sasaran',D.sasaran.length,'sasaran','#laporan')}${petak('unit',D.fak.length,'unit','#dashboard')}${petak('verifikasi',antre,'menunggu verifikasi',canReal()?'#verifikasi':'#dashboard')}${petak('awas',D.ind.filter(i=>i.catatan_verifikasi).length,'data perlu dicek','#indikator')}</div>`;
+  <div class="petaks">${petak('indikator',H.length,'indikator','#indikator')}${petak('sasaran',D.sasaran.length,'sasaran','#laporan')}${petak('unit',D.fak.length+D.lain.length,'unit','#dashboard')}${petak('verifikasi',antre,'menunggu verifikasi',canReal()?'#verifikasi':'#dashboard')}${petak('awas',D.ind.filter(i=>i.catatan_verifikasi).length,'data perlu dicek','#indikator')}</div>`;
   ikatPilihan();
 }
 
@@ -465,7 +495,7 @@ function vIndikator(){
 }
 
 /* ---------- detail indikator ---------- */
-const optUnit=(sel)=>`<option value="">${esc(D.inst?.nama||'Institut')}</option>`+D.fak.map(u=>`<option value="${u.id}" ${String(u.id)===String(sel??'')?'selected':''}>${esc(u.nama)}</option>`).join('');
+const optUnit=(sel)=>`<option value="">${esc(D.inst?.nama||'Institut')}</option>`+D.fak.concat(D.lain).map(u=>`<option value="${u.id}" ${String(u.id)===String(sel??'')?'selected':''}>${u.induk_id?'↳ ':''}${esc(u.nama)}</option>`).join('');
 const namaUnit=u=>u==null?'Institut':(D.unitById[u]?.kode||u);
 async function vDetail(id){
   const i=D.indById[id];if(!i){$('#main').innerHTML='<p>Indikator tidak ditemukan.</p>';return}
