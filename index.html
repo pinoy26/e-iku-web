@@ -389,11 +389,11 @@ async function isiBeranda(){
 }
 
 /* ---------- navigasi ---------- */
-const IKON={dashboard:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',indikator:'M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11',verifikasi:'M4 4h16v16H4zM8 12l3 3 5-6',laporan:'M6 3h9l4 4v14H6zM9 13h7M9 17h7',pengguna:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',sasaran:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8z',unit:'M10 3h4v5h-4zM3 16h4v5H3zM17 16h4v5h-4zM10 16h4v5h-4zM12 8v8M5 16v-4h14v4',awas:'M12 4l9 16H3zM12 10v4M12 17v.5'};
+const IKON={dashboard:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',indikator:'M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11',verifikasi:'M4 4h16v16H4zM8 12l3 3 5-6',laporan:'M6 3h9l4 4v14H6zM9 13h7M9 17h7',kelola:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',pengguna:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',sasaran:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8z',unit:'M10 3h4v5h-4zM3 16h4v5H3zM17 16h4v5h-4zM10 16h4v5h-4zM12 8v8M5 16v-4h14v4',awas:'M12 4l9 16H3zM12 10v4M12 17v.5'};
 const ikon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${IKON[k]}"/></svg>`;
 const jam=()=>{const d=new Date();$('#jam').textContent=String(d.getHours()).padStart(2,'0')+' : '+String(d.getMinutes()).padStart(2,'0')};jam();setInterval(jam,10000);
 $('#bMini').onclick=()=>$('#app').classList.toggle('mini');
-const MENU=[['dashboard','Dashboard'],['unit','Unit'],['indikator','Indikator'],['verifikasi','Verifikasi',canReal],['laporan','Laporan'],['pengguna','Pengguna',isAdmin]];
+const MENU=[['dashboard','Dashboard'],['unit','Unit'],['indikator','Indikator'],['verifikasi','Verifikasi',canReal],['kelola','Kelola IKU',isAdmin],['laporan','Laporan'],['pengguna','Pengguna',isAdmin]];
 function rute(){
   if(!D)return;
   const h=(location.hash||'#dashboard').slice(1);const base=h.split('-')[0];
@@ -404,7 +404,7 @@ function rute(){
   try{
     if(base==='ind')return vDetail(+h.split('-')[1]);
     if(base==='unit'&&h.length>5)return vUnitDetail(decodeURIComponent(h.slice(5)));
-    ({dashboard:vDash,unit:vUnitDaftar,indikator:vIndikator,verifikasi:vVerif,laporan:vLaporan,pengguna:vPengguna}[base]||vDash)();
+    ({dashboard:vDash,unit:vUnitDaftar,kelola:vKelola,indikator:vIndikator,verifikasi:vVerif,laporan:vLaporan,pengguna:vPengguna}[base]||vDash)();
   }catch(err){console.error(err);$('#main').innerHTML='<p>Terjadi kesalahan: '+esc(err.message)+'</p>'}
 }
 window.addEventListener('hashchange',rute);
@@ -450,6 +450,7 @@ function vDash(){
   .petak svg{width:28px;height:28px;color:var(--pri)}.petak b{display:block;font-size:26px}.petak span{font-size:12.5px;color:var(--mut)}
   </style>
   ${pilihan()}
+  ${isAdmin()?'<p class="noprint"><a href="#kelola"><b>Kelola IKU semua unit →</b></a> <span class="mut small">lihat dan edit target serta bobot seluruh indikator tiap unit dalam satu tabel</span></p>':''}
   <h1>${esc(judul)}</h1>
   <p class="mut small">Dibandingkan dengan target ${JENIS[S.jenis]}. Capaian dibatasi 0–120% (KMA 1807/2025).</p>
   <div class="stats">${kartu('merah','laporan',rata==null?'–':fmt(rata,1)+'%','Rata-rata capaian')}${kartu('','indikator',terisi.length+' / '+H.length,'Sudah ada realisasi')}${kartu('tua','verifikasi',dinilai.length,'Bisa dinilai')}${kartu('abu','awas',dist.N,'Belum dinilai')}</div>
@@ -485,7 +486,7 @@ function barisUnit(u){
     const rp=D.real.find(r=>r.indikator_id===i.id&&r.tahun===S.tahun&&r.periode===S.periode&&r.unit_id===u.id)||null;
     const r=realRow(i.id,S.tahun,S.periode,u.id);
     const k=S.periode==='S1'?x.kontrak_s1:S.periode==='TAHUNAN'?x.kontrak_tahunan:null;
-    const kv=angkaKontrak(k),tv0=tp?(tp.nilai!=null?Number(tp.nilai):String(tp.nilai_teks||'').toLowerCase()):null;
+    const kv=angkaKontrak(k),tv0=t?(t.nilai!=null?Number(t.nilai):String(t.nilai_teks||'').toLowerCase()):null;
     return {x,i,t,tp,r,rp,c:capaian(i.id,r,t),k,beda:k!=null&&String(k).trim()!==''&&!sameVal(kv,tv0)};
   });
 }
@@ -556,6 +557,71 @@ async function vUnitDetail(kode){
     const {error}=await sb.from('unit_indikator').delete().eq('id',bar.x.id);if(error)return toast('Gagal: '+error.message);toast('Dikeluarkan');muatLagi()});
   if(adm)$('#tt').onclick=async()=>{const id=+$('#ta').value;if(!id)return toast('Pilih indikator dulu');
     const {error}=await sb.from('unit_indikator').insert({unit_id:u.id,indikator_id:id,tahun:S.tahun,bobot:toNum($('#tb').value),diubah_oleh:S.user.id});if(error)return toast('Gagal: '+error.message);toast('Ditambahkan');muatLagi()};
+}
+
+/* ---------- kelola IKU (admin): semua unit dalam satu tabel ---------- */
+let K={unit:'',st:'',q:''};
+function vKelola(){
+  if(!isAdmin()){$('#main').innerHTML='<p>Halaman ini khusus admin.</p>';return}
+  const units=D.fak.concat(D.lain),perOK=['S1','TAHUNAN'].includes(S.periode);
+  const all=units.flatMap(u=>barisUnit(u).map(b=>({...b,u})));
+  const q=K.q.toLowerCase();
+  const lolos=b=>(!K.unit||b.u.kode===K.unit)&&(!K.st||(K.st==='beda'&&b.beda)||(K.st==='tanpa'&&!b.tp)||(K.st==='bobot'&&b.x.bobot==null))&&(!q||(b.i.id+' '+b.i.uraian+' '+(b.i.kode_iku||'')).toLowerCase().includes(q));
+  const B=all.filter(lolos);
+  const dasar={};units.forEach(u=>dasar[u.id]=0);all.forEach(b=>dasar[b.u.id]+=Number(b.x.bobot)||0);
+  $('#main').innerHTML=`<style>.kelola td input.s{width:80px;min-height:30px;padding:2px 6px}.kelola tr.kotor{background:#fffbe6}.kelola tr.beda td:first-child{box-shadow:inset 3px 0 var(--acc)}
+  #bar{position:fixed;left:0;right:0;bottom:0;background:var(--navy);color:#fff;padding:10px 20px;display:flex;gap:12px;align-items:center;justify-content:flex-end;z-index:9}#bar button{min-height:34px}
+  .chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 10px;margin:2px;font-size:12.5px;background:#fff}.chip.salah{border-color:var(--k);color:var(--k);font-weight:700}</style>
+  ${pilihan()}
+  <h1>Kelola IKU semua unit</h1>
+  <p class="mut small">Ubah bobot dan target, lalu klik <b>Simpan semua perubahan</b> di bawah. Target berlaku untuk periode ${S.periode} ${S.tahun} (${JENIS[S.jenis]}). Kolom target yang dikosongkan tidak mengubah apa pun.</p>
+  <div class="toolbar noprint">
+   <label>Unit<select id="kU"><option value="">Semua unit (${units.length})</option>${units.map(u=>`<option value="${esc(u.kode)}" ${K.unit===u.kode?'selected':''}>${u.induk_id?'↳ ':''}${esc(u.nama)}</option>`).join('')}</select></label>
+   <label>Tampilkan<select id="kS"><option value="">Semua</option><option value="beda" ${K.st==='beda'?'selected':''}>Target beda dari kontrak</option><option value="tanpa" ${K.st==='tanpa'?'selected':''}>Belum punya target sendiri</option><option value="bobot" ${K.st==='bobot'?'selected':''}>Bobot kosong</option></select></label>
+   <label>Cari<input id="kQ" value="${esc(K.q)}" placeholder="nomor atau kata" style="width:200px"></label></div>
+  <p class="small"><b>Total bobot per unit</b> (harus 100): <span id="kt"></span></p>
+  <p class="small mut">${B.length} baris ditampilkan dari ${all.length}.</p>
+  <div class="scroll kelola"><table><thead><tr><th>Unit</th><th>No</th><th>Indikator</th><th>Satuan</th><th class="num">Bobot</th>${perOK?'<th class="num">Kontrak</th>':''}<th class="num">Target ${S.periode}</th><th></th></tr></thead><tbody>
+  ${B.map(b=>{const tv0=b.tp?(b.tp.nilai!=null?String(b.tp.nilai).replace('.',','):b.tp.nilai_teks||''):'',bv0=b.x.bobot==null?'':String(b.x.bobot).replace('.',',');
+   return `<tr class="${b.beda?'beda':''}" data-id="${b.x.id}" data-u="${b.u.id}"><td class="small">${esc(b.u.kode)}</td><td>${b.i.id}</td><td><a href="#ind-${b.i.id}">${esc(b.i.uraian)}</a>${b.x.catatan?`<div class="small" style="color:var(--k)">${esc(b.x.catatan)}</div>`:''}</td><td class="small">${esc(b.i.satuan||'')}</td>
+   <td class="num"><input class="s ib" inputmode="decimal" value="${bv0}" data-o="${bv0}"></td>
+   ${perOK?`<td class="num small">${b.k==null||String(b.k).trim()===''?'<span class="mut">–</span>':esc(b.k)} ${b.k&&String(b.k).trim()?`<button class="ghost sm kk" type="button" data-k="${esc(String(b.k).replace('%','').replace('.',','))}">pakai</button>`:''}</td>`:''}
+   <td class="num"><input class="s it" value="${esc(tv0)}" data-o="${esc(tv0)}" placeholder="${b.t&&!b.tp?esc(tv(b.t))+' (inst.)':''}"></td><td class="small mut">${b.tp?'':'tanpa target'}</td></tr>`}).join('')||'<tr><td colspan="8" class="mut">Tidak ada baris.</td></tr>'}
+  </tbody></table></div><div style="height:60px"></div><div id="bar" class="hide noprint"><span id="bn"></span><button class="ghost" id="bb" type="button">Batalkan</button><button id="bs" type="button">Simpan semua perubahan</button></div>`;
+  ikatPilihan();
+  const ulang=()=>vKelola();
+  $('#kU').onchange=e=>{K.unit=e.target.value;ulang()};$('#kS').onchange=e=>{K.st=e.target.value;ulang()};
+  $('#kQ').onchange=e=>{K.q=e.target.value;ulang()};
+  const kotor=()=>[...document.querySelectorAll('.kelola tbody tr[data-id]')].filter(tr=>{const b=tr.querySelector('.ib'),t=tr.querySelector('.it');return b.value.trim()!==b.dataset.o.trim()||(t.value.trim()!==''&&t.value.trim()!==t.dataset.o.trim())});
+  const segar=()=>{
+    const tot={...dasar};
+    document.querySelectorAll('.kelola tbody tr[data-id]').forEach(tr=>{const i=tr.querySelector('.ib');tot[tr.dataset.u]+=(toNum(i.value)||0)-(toNum(i.dataset.o)||0)});
+    $('#kt').innerHTML=units.filter(u=>!K.unit||u.kode===K.unit).map(u=>`<span class="chip ${Math.abs(tot[u.id]-100)>0.001?'salah':''}">${esc(u.kode)} ${fmt(tot[u.id])}</span>`).join('');
+    const d=kotor();document.querySelectorAll('.kelola tbody tr').forEach(tr=>tr.classList.remove('kotor'));d.forEach(tr=>tr.classList.add('kotor'));
+    $('#bar').classList.toggle('hide',!d.length);$('#bn').textContent=d.length+' baris diubah';
+  };
+  document.querySelectorAll('.kelola input').forEach(i=>i.oninput=segar);
+  document.querySelectorAll('.kk').forEach(b=>b.onclick=()=>{b.closest('tr').querySelector('.it').value=b.dataset.k;segar()});
+  $('#bb').onclick=ulang;
+  $('#bs').onclick=async()=>{
+    const d=kotor();let ok=0,gagal=[];$('#bs').disabled=true;
+    for(const tr of d){
+      const b=all.find(x=>x.x.id===+tr.dataset.id);
+      try{
+        const bv=toNum(tr.querySelector('.ib').value);
+        if(bv!==(b.x.bobot==null?null:Number(b.x.bobot))){const {error}=await sb.from('unit_indikator').update({bobot:bv,diubah_oleh:S.user.id}).eq('id',b.x.id);if(error)throw error}
+        const raw=tr.querySelector('.it').value.trim();
+        if(raw){const n=toNum(raw),lama=b.tp;
+          const sama=lama&&(n!=null?Number(lama.nilai)===n:lama.nilai_teks===raw);
+          if(!sama){const row={indikator_id:b.i.id,tahun:S.tahun,jenis:S.jenis,periode:S.periode,unit_id:b.u.id,nilai:n,nilai_teks:n==null?raw:null,diubah_oleh:S.user.id};
+            const {error}=await (lama?sb.from('target').update(row).eq('id',lama.id):sb.from('target').insert(row));if(error)throw error}}
+        ok++;
+      }catch(e){gagal.push(b.u.kode+' #'+b.i.id+': '+(e.message||e))}
+    }
+    await Promise.all([muatTarget(),muatUI()]);
+    toast(gagal.length?`${ok} tersimpan, ${gagal.length} gagal (${gagal[0]})`:`${ok} baris tersimpan`);vKelola();
+  };
+  segar();
 }
 
 /* ---------- daftar indikator ---------- */
