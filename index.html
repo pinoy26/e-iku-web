@@ -396,6 +396,7 @@ $('#bMini').onclick=()=>$('#app').classList.toggle('mini');
 const MENU=[['dashboard','Dashboard'],['induk','Induk IKU'],['unit','Unit'],['indikator','Indikator'],['verifikasi','Verifikasi',canReal],['kelola','Kelola IKU',isAdmin],['laporan','Laporan'],['pengguna','Pengguna',isAdmin]];
 function rute(){
   if(!D)return;
+  document.title='E-IKU IAIN Ternate';
   const h=(location.hash||'#dashboard').slice(1);const base=h.split('-')[0];
   const aktif=base==='ind'?'indikator':(MENU.some(m=>m[0]===base)?base:'dashboard');
   const antre=canReal()?D.real.filter(r=>r.status==='diajukan').length:0;
@@ -561,16 +562,18 @@ function barisUnit(u){
   });
 }
 function vUnitDaftar(){
+  document.title='Unit · E-IKU IAIN Ternate';
   const grup=[['Fakultas dan Pascasarjana',D.fak],['Biro dan sub-unit',D.lain.filter(u=>u.jenis==='biro')],['Lembaga dan pengawasan',D.lain.filter(u=>['lembaga','lainnya'].includes(u.jenis))],['UPT',D.lain.filter(u=>u.jenis==='upt')]];
   const ringkas=u=>{const B=barisUnit(u),bobot=B.reduce((a,b)=>a+(Number(b.x.bobot)||0),0);const ada=B.filter(b=>b.tp).length,isi=B.filter(b=>b.r).length;
     const sumB=B.reduce((a,b)=>a+(b.c==null?0:b.c*(Number(b.x.bobot)||0)),0);return {B,bobot,ada,isi,nilai:bobot?sumB/bobot:null}};
-  $('#main').innerHTML=`${pilihan()}<h1>IKU per unit</h1><p class="mut">Pilih unit untuk melihat indikator yang diturunkan, memperbaiki target dan bobot, serta mengisi realisasi. Periode ${S.periode} ${S.tahun}, target ${JENIS[S.jenis]}.</p>
-  ${grup.map(([j,us])=>`<h2 style="margin-top:18px">${j}</h2><div class="scroll"><table><thead><tr><th>Unit</th><th class="num">Indikator</th><th class="num">Total bobot</th><th class="num">Bertarget</th><th class="num">Terisi</th><th class="num">Nilai berbobot</th></tr></thead><tbody>${us.map(u=>{const z=ringkas(u);return `<tr><td>${namaBaris(u)}<div class="small mut">${esc(u.kode)}</div></td><td class="num"><a href="#unit-${encodeURIComponent(u.kode)}">${z.B.length}</a></td><td class="num" ${z.bobot!==100?'style="color:var(--k);font-weight:700"':''}>${fmt(z.bobot)}</td><td class="num">${z.ada}</td><td class="num">${z.isi}</td><td class="num"><b>${z.nilai==null?'–':fmt(z.nilai,1)+'%'}</b></td></tr>`}).join('')}</tbody></table></div>`).join('')}
+  $('#main').innerHTML=`<style>.tomboln{display:inline-block;min-width:58px;padding:3px 10px;border:1px solid var(--pri);border-radius:6px;background:#fff;color:var(--pri);font-weight:700;text-decoration:none;text-align:center;cursor:pointer;transition:background .12s,color .12s,box-shadow .12s}.tomboln:hover,.tomboln:focus-visible{background:var(--pri);color:#fff;box-shadow:0 3px 8px rgba(29,109,179,.35)}.tomboln:active{transform:translateY(1px)}</style>${pilihan()}<h1>IKU per unit</h1><p class="mut">Pilih unit untuk melihat indikator yang diturunkan, memperbaiki target dan bobot, serta mengisi realisasi. Periode ${S.periode} ${S.tahun}, target ${JENIS[S.jenis]}.</p>
+  ${grup.map(([j,us])=>`<h2 style="margin-top:18px">${j}</h2><div class="scroll"><table><thead><tr><th>Unit</th><th class="num">Indikator</th><th class="num">Total bobot</th><th class="num">Bertarget</th><th class="num">Terisi</th><th class="num">Nilai berbobot</th></tr></thead><tbody>${us.map(u=>{const z=ringkas(u);return `<tr><td>${namaBaris(u)}<div class="small mut">${esc(u.kode)}</div></td><td class="num"><a class="tomboln" href="#unit-${encodeURIComponent(u.kode)}" target="_blank" rel="noopener" title="Buka ${z.B.length} indikator ${esc(u.nama)} di halaman baru" aria-label="Buka ${z.B.length} indikator ${esc(u.nama)} di halaman baru">${z.B.length}<span aria-hidden="true"> ↗</span></a></td><td class="num" ${z.bobot!==100?'style="color:var(--k);font-weight:700"':''}>${fmt(z.bobot)}</td><td class="num">${z.ada}</td><td class="num">${z.isi}</td><td class="num"><b>${z.nilai==null?'–':fmt(z.nilai,1)+'%'}</b></td></tr>`}).join('')}</tbody></table></div>`).join('')}
   <p class="small mut">Merah pada kolom bobot berarti totalnya bukan 100. Nilai berbobot = Σ(capaian × bobot) ÷ total bobot; indikator yang belum dinilai dihitung 0.</p>`;
   ikatPilihan();
 }
 async function vUnitDetail(kode){
   const u=D.unit.find(x=>x.kode===kode);if(!u){$('#main').innerHTML='<p>Unit tidak ditemukan. <a href="#unit">Kembali</a></p>';return}
+  document.title=u.kode+' · '+u.nama+' · E-IKU IAIN Ternate';
   const B=barisUnit(u),adm=isAdmin(),isi=canReal();
   const bobot=B.reduce((a,b)=>a+(Number(b.x.bobot)||0),0),dinilai=B.filter(b=>b.c!=null);
   const sumB=B.reduce((a,b)=>a+(b.c==null?0:b.c*(Number(b.x.bobot)||0)),0),sbd=dinilai.reduce((a,b)=>a+b.c*(Number(b.x.bobot)||0),0),bd=dinilai.reduce((a,b)=>a+(Number(b.x.bobot)||0),0);
@@ -585,11 +588,11 @@ async function vUnitDetail(kode){
   <div class="kpi"><div><small>Indikator</small><b>${B.length}</b></div><div><small>Total bobot</small><b ${bobot!==100?'style="color:var(--k)"':''}>${fmt(bobot)}</b></div><div><small>Bertarget (${S.periode})</small><b>${B.filter(b=>b.tp).length}</b></div><div><small>Terisi</small><b>${B.filter(b=>b.r).length}</b></div><div><small>Nilai berbobot</small><b>${bobot?fmt(sumB/bobot,1)+'%':'–'}</b></div><div><small>Berbobot, hanya yang dinilai</small><b>${bd?fmt(sbd/bd,1)+'%':'–'}</b></div></div>
   ${!perOK?'<p class="card small" style="background:#fff8dc">Perbandingan dengan kontrak hanya tersedia untuk periode S1 dan TAHUNAN.</p>':''}
   <div class="scroll"><table><thead><tr><th>No</th><th>Indikator</th><th>Satuan</th><th class="num">Bobot</th>${perOK?'<th class="num">Kontrak</th>':''}<th class="num">Target ${S.periode}</th><th class="num">Realisasi</th><th>Status</th><th class="num">Capaian</th><th></th></tr></thead><tbody>
-  ${B.map(b=>{const id=b.i.id;const tv=b.tp?(b.tp.nilai!=null?String(b.tp.nilai).replace('.',','):b.tp.nilai_teks||''):'';const rv0=b.rp?(b.rp.nilai!=null?String(b.rp.nilai).replace('.',','):b.rp.nilai_teks||''):'';
+  ${B.map(b=>{const id=b.i.id;const tvIni=b.tp?(b.tp.nilai!=null?String(b.tp.nilai).replace('.',','):b.tp.nilai_teks||''):'';const rv0=b.rp?(b.rp.nilai!=null?String(b.rp.nilai).replace('.',','):b.rp.nilai_teks||''):'';
    return `<tr class="${b.beda?'beda':''}" data-id="${b.x.id}" data-ind="${id}"><td>${id}</td><td><a href="#ind-${id}">${esc(b.i.uraian)}</a><div class="small mut">${esc(b.i.kode_iku||'')} · ${esc(b.i.metode_agregasi)}${b.x.catatan?` · <span style="color:var(--k)">${esc(b.x.catatan)}</span>`:''}</div></td><td class="small">${esc(b.i.satuan||'')}</td>
    <td class="num">${adm?`<input class="s ib" inputmode="decimal" value="${b.x.bobot==null?'':String(b.x.bobot).replace('.',',')}">`:fmt(b.x.bobot)}</td>
    ${perOK?`<td class="num small">${b.k==null||String(b.k).trim()===''?'<span class="mut">–</span>':esc(b.k)}${adm&&b.k&&String(b.k).trim()?`<div><button class="ghost sm kk" type="button" data-k="${esc(String(b.k).replace('%','').replace('.',','))}">pakai</button></div>`:''}</td>`:''}
-   <td class="num">${adm?`<input class="s it" value="${esc(tv)}" placeholder="${b.t&&!b.tp?esc(tv(b.t))+' (institut)':''}">`:(b.tp?tv(b.tp):b.t?'<span class="mut">'+tv(b.t)+'</span>':'–')}</td>
+   <td class="num">${adm?`<input class="s it" value="${esc(tvIni)}" placeholder="${b.t&&!b.tp?esc(tv(b.t))+' (institut)':''}">`:(b.tp?tv(b.tp):b.t?'<span class="mut">'+tv(b.t)+'</span>':'–')}</td>
    <td class="num">${isi?`<input class="s ir" value="${esc(rv0)}" placeholder="${b.r&&!b.rp?esc(rv(b.r))+' (sub)':''}">`:rv(b.r)}</td>
    <td>${isi?`<select class="s is">${Object.entries(STAT).map(([k,v])=>`<option value="${k}" ${k===(b.rp?.status||'diajukan')?'selected':''}>${v}</option>`).join('')}</select>`:b.r?STAT[b.r.status]:''}</td>
    <td class="num">${b.c==null?'–':fmt(b.c,1)+'%'}<div>${pill(b.c)}</div></td>
