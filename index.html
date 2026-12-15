@@ -5,62 +5,133 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-IKU IAIN Ternate</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#101418;--mut:#5b6672;--line:#e3e6ea;--soft:#f4f5f7;--acc:#ffd84a;--pri:#0f5c4a;--sb:#1e7a4f;--b:#3f8fd2;--c:#e0a100;--k:#d4472f}
+:root{color-scheme:light;--bg:#f3f5f8;--ink:#1d2b3a;--mut:#647386;--line:#e2e7ee;--soft:#eef2f6;--acc:#c92f3c;--pri:#1d6db3;--pri-d:#155a96;--navy:#173f66;--gray:#7c8794;--sb:#1e7a4f;--b:#3f8fd2;--c:#e0a100;--k:#d4472f}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.15;margin:0 0 .4em}h1{font-size:28px;font-weight:800}h2{font-size:19px;font-weight:800}h3{font-size:15px}
 button,select,input,textarea{font:inherit;font-size:15px}
-button{cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:6px;padding:8px 14px;min-height:40px}
-button.ghost{background:transparent;color:var(--ink)}button.sm{min-height:32px;padding:4px 10px;font-size:13px}
+button{cursor:pointer;border:1px solid var(--pri);background:var(--pri);color:#fff;font-weight:600;border-radius:6px;padding:8px 14px;min-height:40px}
+button.ghost{background:#fff;color:var(--pri)}button.sm{min-height:32px;padding:4px 10px;font-size:13px}
 button:disabled{opacity:.5;cursor:default}
 select,input,textarea{border:1px solid #c9ced4;border-radius:6px;padding:7px 9px;background:#fff;color:var(--ink);min-height:40px}
-:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+:focus-visible{outline:3px solid #f2b63d;outline-offset:1px}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:12.5px;color:var(--mut);font-weight:700;background:var(--soft);position:sticky;top:0}
 .scroll{overflow-x:auto}.num{text-align:right;white-space:nowrap}.mut{color:var(--mut)}.small{font-size:13px}
 .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
 .k-SB{background:#dcf2e5;color:#135c37}.k-B{background:#dfeefa;color:#1c5c91}.k-C{background:#fff1c7;color:#7a5800}.k-K{background:#fbe0da;color:#8f2614}.k-N{background:var(--soft);color:var(--mut)}
-.card{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fff}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:#fff;box-shadow:0 2px 10px rgba(23,63,102,.06)}a{color:var(--pri)}tbody tr:hover{background:#f6f9fc}
 .grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bar{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media print{header,nav,.noprint{display:none!important}body{font-size:11px}th{position:static}}
+@media print{header,aside,.noprint{display:none!important}body{font-size:11px;background:#fff}th{position:static}#app{display:block!important}.card{box-shadow:none;border:0;padding:0}}
 </style>
 </head>
 <body>
 
 <style>
-#login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
-#login .side{background:var(--pri);color:#fff;padding:48px clamp(24px,5vw,72px);display:flex;flex-direction:column;justify-content:center}
-#login .side h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin-bottom:16px}
-#login .side p{max-width:46ch;opacity:.9}
-#login .side .fig{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap}
-#login .side .fig span{background:rgba(255,255,255,.12);border-radius:8px;padding:10px 14px;font-weight:700}
-#login .side .fig b{display:block;font-size:26px;color:var(--acc)}
-#login form{padding:48px clamp(24px,5vw,72px);display:flex;flex-direction:column;justify-content:center;gap:12px;max-width:520px}
-#login label{display:grid;gap:4px;font-weight:700;font-size:13px}
-@media(max-width:760px){#login{grid-template-columns:1fr}#login .side{padding:32px 20px}}
+#login{min-height:100vh;display:grid;place-items:center;padding:24px;background:#eef1f5 radial-gradient(#cdd5df 1.5px,transparent 1.5px) 0 0/16px 16px}
+#login .box{width:min(1040px,100%);min-height:600px;background:#fff;border-radius:14px;box-shadow:0 20px 50px rgba(23,63,102,.18);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);padding:20px;gap:20px}
+#login form{border-radius:8px;color:#fff;padding:40px clamp(22px,4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:14px;background:var(--pri) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 600' preserveAspectRatio='none'%3E%3Cpath d='M0 370C90 320 170 440 400 360V600H0Z' fill='%23ffffff' opacity='.07'/%3E%3Cpath d='M0 470C120 420 250 540 400 455V600H0Z' fill='%23ffffff' opacity='.09'/%3E%3C/svg%3E") center/cover}
+#login h2{text-align:center;font-size:24px;margin:0}
+#login .sub{text-align:center;opacity:.85;margin:0 0 14px;font-size:14px}
+#login label span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#login label{display:grid}
+#login input{width:100%;border:1px solid rgba(255,255,255,.7);min-height:46px}
+#login form button{background:var(--acc);border-color:var(--acc);align-self:flex-start;padding:10px 34px;box-shadow:0 6px 14px rgba(0,0,0,.2)}
+#login form a{color:#fff}
+#login .brand{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:16px}
+#login .logo{align-self:flex-end;display:flex;gap:8px;align-items:center;font-weight:800;line-height:1.05;text-align:left;color:var(--navy)}
+#login .logo small{display:block;font-weight:500;font-size:11px;color:var(--mut)}
+#login .brand>svg{width:min(420px,100%);height:auto}
+#login h1{color:var(--pri-d);font-size:clamp(30px,4vw,44px);margin:0;padding-bottom:8px;border-bottom:5px solid var(--pri)}
+#login .fig{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;color:var(--mut);font-size:13px;margin-top:12px}
+#login .fig b{color:var(--acc);font-size:17px;margin-right:4px}
+@media(max-width:760px){#login{padding:0}#login .box{grid-template-columns:1fr;border-radius:0;min-height:100vh;padding:10px}#login .brand{order:-1}#login .brand>svg{width:220px}}
 </style>
-<section id="login" class="hide">
-  <div class="side">
-    <h1>E-IKU<br>IAIN Ternate</h1>
-    <p>Sistem pengukuran, evaluasi, dan pelaporan capaian Indikator Kinerja Renstra 2025–2029, IKU, dan Perjanjian Kinerja.</p>
-    <div class="fig"><span><b>217</b>indikator Renstra</span><span><b>40</b>sasaran</span><span><b>6</b>unit</span></div>
+<style>
+#home{background:#fff}
+.hnav{position:sticky;top:0;z-index:6;background:var(--navy);color:#fff}
+.hwrap{max-width:1100px;margin:auto;padding:0 18px}
+.hnav .hwrap{display:flex;align-items:center;gap:18px;min-height:64px;flex-wrap:wrap}
+.hnav .logo{display:flex;gap:8px;align-items:center;font-weight:800;font-size:22px;margin-right:auto}
+.hnav .lk{background:none;border:0;color:#fff;padding:4px 6px}
+.hnav .masuk{background:var(--acc);border-color:var(--acc);padding:6px 22px}
+.hero{background:var(--navy);color:#fff;text-align:center;padding:36px 0 56px}
+.hero h1{font-size:clamp(24px,3.6vw,36px);max-width:760px;margin:0 auto 16px}
+.hero h1 span{color:#8cc4f5;display:block}
+.hero p{max-width:640px;margin:auto;opacity:.8;font-size:17px}
+.umumkan{margin:36px 0 20px;background:#fbeae8;border:1px solid #f1cfcb;color:#8f2630;border-radius:8px;text-align:center;padding:16px}
+.umumkan h2{color:var(--ink);margin-bottom:10px}
+#home h2.tengah{text-align:center;font-size:24px}
+.saring{background:var(--pri);border-radius:8px;padding:20px;display:flex;gap:16px;justify-content:center;align-items:end;flex-wrap:wrap;margin:16px 0 24px}
+.saring label{display:grid;gap:4px;color:#fff;font-weight:700;text-align:center;flex:0 1 260px}
+.saring button{background:var(--acc);border-color:var(--acc)}
+.duakol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:24px;align-items:start;margin-bottom:28px}
+@media(max-width:820px){.duakol{grid-template-columns:1fr}}
+#home h3{text-align:center}
+.cincin{display:block;width:min(240px,100%);margin:8px auto}.cincin text{fill:var(--ink);font-family:Barlow,sans-serif}
+.legenda{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:13px}.legenda i{display:inline-block;width:20px;height:11px;border-radius:3px;margin-right:5px}
+#home td,#home th{border:1px solid var(--line)}#home th{position:static}
+.nilai{display:inline-block;background:var(--pri);color:#fff;border-radius:4px;padding:1px 9px;font-weight:700;font-size:13px}
+.hfoot{background:var(--navy);color:#fff;text-align:center;padding:18px;font-size:13px;margin-top:40px}
+@media(max-width:480px){.hnav .hwrap{gap:6px;padding:0 10px}.hnav .logo{font-size:18px}.hnav .lk{font-size:13px}.hnav .masuk{padding:4px 10px}}
+@media print{.hnav,.hero,.hfoot,.saring{display:none!important}}
+</style>
+<section id="home" class="hide">
+  <div class="hnav"><div class="hwrap">
+    <div class="logo"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="20" height="26" rx="4" fill="none" stroke="#fff" stroke-width="5"/><rect x="16" y="11" width="12" height="8" rx="2" fill="#ff6b76"/></svg>E-IKU</div>
+    <button class="lk" data-ke="hAtas">Beranda</button><button class="lk" data-ke="hCapaian">Capaian IKU</button><button class="masuk" id="hMasuk">Login</button>
+  </div></div>
+  <div class="hero" id="hAtas"><div class="hwrap">
+    <h1>DASHBOARD CAPAIAN INDIKATOR KINERJA UTAMA (IKU) <span>IAIN TERNATE</span></h1>
+    <p>IKU adalah ukuran kinerja IAIN Ternate dalam mencapai tujuan dan sasaran Renstra 2025–2029. Setiap unit menjadikannya prioritas kerja.</p>
+  </div></div>
+  <div class="hwrap">
+    <div class="umumkan"><h2>Pengumuman</h2><p style="margin:0">Capaian yang ditampilkan hanya berasal dari realisasi yang sudah <b>diverifikasi</b>.</p></div>
+    <div id="hCapaian" style="scroll-margin-top:74px">
+      <h2 class="tengah">Capaian IKU</h2>
+      <p class="mut" style="text-align:center">Capaian seluruh indikator tingkat institut dan unit, dibatasi 0–120% (KMA 1807/2025).</p>
+      <div class="saring"><label>Tahun<select id="hT"></select></label><label>Periode<select id="hP"></select></label><button id="hCetak">Cetak dashboard</button></div>
+      <div id="hIsi" aria-live="polite"><p class="mut" style="text-align:center">Memuat data…</p></div>
+    </div>
   </div>
+  <div class="hfoot">E-IKU IAIN Ternate · Tim Perencanaan</div>
+</section>
+
+<section id="login" class="hide"><div class="box">
   <form id="fLogin">
     <h2 id="lTitle">Masuk</h2>
-    <label id="lNamaW" class="hide">Nama lengkap<input id="lNama" autocomplete="name"></label>
-    <label>Email<input id="lEmail" type="email" required autocomplete="email"></label>
-    <label>Kata sandi<input id="lPass" type="password" required minlength="6" autocomplete="current-password"></label>
+    <p class="sub">Selamat datang di E-IKU. Gunakan akun yang sudah diaktifkan.</p>
+    <label id="lNamaW" class="hide"><span>Nama lengkap</span><input id="lNama" autocomplete="name" placeholder="Nama lengkap"></label>
+    <label><span>Email</span><input id="lEmail" type="email" required autocomplete="email" placeholder="Email"></label>
+    <label><span>Kata sandi</span><input id="lPass" type="password" required minlength="6" autocomplete="current-password" placeholder="Kata sandi"></label>
     <button id="lBtn">Masuk</button>
-    <p class="small mut"><a href="#" id="lToggle">Belum punya akun? Daftar</a></p>
-    <p id="lMsg" class="small"></p>
+    <p class="small"><a href="#" id="lToggle">Belum punya akun? Daftar</a></p>
+    <p class="small"><a href="#" id="lHome">← Kembali ke beranda</a></p>
+    <p id="lMsg" class="small" role="status"></p>
   </form>
-</section>
+  <div class="brand">
+    <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="20" height="26" rx="4" fill="none" stroke="#c92f3c" stroke-width="5"/><rect x="16" y="11" width="12" height="8" rx="2" fill="#1d6db3"/></svg><span>E-IKU<small>IAIN Ternate</small></span></div>
+    <svg viewBox="0 0 420 300" role="img" aria-label="Ilustrasi laptop berisi grafik kinerja">
+      <path d="M60 196 210 122 368 190 218 272Z" fill="#dbe6f2"/>
+      <path d="M60 196v10l158 78v-12Z" fill="#9fb8d3"/><path d="M218 272v12l150-84v-10Z" fill="#7e9ec2"/>
+      <path d="M118 196 212 150 300 188 208 238Z" fill="#1d6db3"/>
+      <path d="M140 196l72-35M162 207l72-36M186 219l72-38" stroke="#7fb0dd" stroke-width="5" stroke-dasharray="9 5"/>
+      <path d="M62 190V60l148-48v110Z" fill="#173f66"/><path d="M72 178V68l128-41v94Z" fill="#fff"/>
+      <path d="M72 68l128-41v16L72 85Z" fill="#c92f3c"/>
+      <path d="M90 160v-28l14-5v28ZM112 152v-48l14-5v48ZM134 145v-34l14-5v34ZM156 138v-56l14-5v56Z" fill="#1d6db3"/>
+      <path d="M178 130v-30l12-4v30Z" fill="#c92f3c"/>
+      <path d="M322 130l44 20-26 14-44-20Z" fill="#dbe6f2" stroke="#7e9ec2" stroke-width="2"/>
+      <path d="M40 236l34 16-20 11-34-16Z" fill="#dbe6f2" stroke="#7e9ec2" stroke-width="2"/>
+    </svg>
+    <div><h1>E-IKU IAIN TERNATE</h1><div class="fig"><span><b>217</b>indikator Renstra</span><span><b>40</b>sasaran</span><span><b>6</b>unit</span></div></div>
+  </div>
+</div></section>
 
 <section id="wait" class="hide" style="padding:48px 20px;max-width:640px;margin:auto">
   <h1>Akun menunggu aktivasi</h1>
@@ -69,24 +140,49 @@ th{font-size:12.5px;color:var(--mut);font-weight:700;background:var(--soft);posi
 </section>
 
 <style>
-header{background:var(--pri);color:#fff}
-header .in{max-width:1240px;margin:auto;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-header b{font-size:18px;font-weight:800;margin-right:auto}
-header .who{font-size:13px;opacity:.9}
-header button{background:transparent;border-color:rgba(255,255,255,.6);min-height:32px;padding:4px 10px;font-size:13px}
-nav{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
-nav .in{max-width:1240px;margin:auto;padding:0 16px;display:flex;gap:2px;overflow-x:auto}
-nav a{flex:none;padding:12px 12px;color:var(--mut);text-decoration:none;font-weight:700;border-bottom:3px solid transparent}
-nav a.on{color:var(--ink);border-color:var(--acc)}
-main{max-width:1240px;margin:auto;padding:20px 16px 60px}
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:16px}
-.toolbar label{display:grid;gap:2px;font-size:12px;font-weight:700;color:var(--mut)}
-#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;z-index:20;max-width:90vw}
+#app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+#app.mini{grid-template-columns:64px minmax(0,1fr)}
+aside{background:linear-gradient(90deg,var(--pri-d) 0 58px,var(--pri) 58px);color:#fff;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+aside .top{display:flex;align-items:center;min-height:70px}
+aside .mark{width:58px;flex:none;display:grid;place-items:center}
+aside #bMini{background:none;border:0;color:#fff;font-size:13px;text-transform:uppercase;letter-spacing:.06em;flex:1;text-align:right;padding-right:16px}
+#nav{display:grid;gap:4px;margin-top:12px}
+#nav a{display:flex;align-items:center;color:#fff;text-decoration:none;font-weight:600;min-height:44px;margin-left:8px;border-radius:22px 0 0 22px}
+#nav a svg{width:20px;height:20px;flex:none;margin:0 15px 0 7px}
+#nav a span{padding-left:8px;white-space:nowrap}
+#nav a em{margin-left:auto;margin-right:12px;background:var(--acc);border-radius:99px;font-style:normal;font-size:12px;padding:0 7px}
+#nav a.on{background:#fff;color:var(--pri-d)}
+#nav a:hover:not(.on){background:rgba(255,255,255,.15)}
+#app.mini aside{background:var(--pri-d)}
+#app.mini #nav a span,#app.mini #nav a em,#app.mini #bMini span{display:none}
+#app.mini #bMini{width:6px;flex:none;padding:0;position:absolute;left:44px}
+header{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:18px 24px 6px}
+header b{font-size:26px;font-weight:700;margin-right:auto}
+header .who{font-size:13px;color:var(--mut)}
+#jam{font-size:20px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+main{padding:10px 24px 60px;max-width:1320px}
+main h1{font-size:22px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.toolbar label{display:grid;gap:2px;font-size:12px;font-weight:600;color:var(--mut)}
+main>.scroll,main>h1+.scroll{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 10px rgba(23,63,102,.06)}
+th{background:#fff;border-bottom:2px solid var(--pri);color:var(--navy)}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;z-index:20;max-width:90vw}
+@media(max-width:820px){
+ #app,#app.mini{grid-template-columns:minmax(0,1fr);align-content:start}
+ aside,#app.mini aside{position:sticky;height:auto;flex-direction:row;background:var(--pri-d);z-index:5}
+ aside .top{display:none}
+ #nav,#app.mini #nav{display:flex;margin:0;overflow-x:auto;width:100%;padding:6px}
+ #nav a,#app.mini #nav a{margin:0;border-radius:22px;flex:none;padding-right:12px}
+ #app.mini #nav a span{display:inline}
+ header,main{padding-left:14px;padding-right:14px}
+}
 </style>
 <div id="app" class="hide">
-  <header><div class="in"><b>E-IKU IAIN Ternate</b><span class="who" id="who"></span><button onclick="keluar()">Keluar</button></div></header>
-  <nav><div class="in" id="nav"></div></nav>
-  <main id="main"><p class="mut">Memuat data…</p></main>
+  <aside><div class="top"><div class="mark"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="20" height="26" rx="4" fill="none" stroke="#fff" stroke-width="5"/><rect x="16" y="11" width="12" height="8" rx="2" fill="#ff6b76"/></svg></div><button id="bMini" aria-label="Lipat menu"><span>Navigasi </span>◂</button></div><nav id="nav"></nav></aside>
+  <div>
+    <header><b id="judul">Dashboard</b><span class="who" id="who"></span><span id="jam"></span><button class="ghost sm" onclick="keluar()">Keluar</button></header>
+    <main id="main"><p class="mut">Memuat data…</p></main>
+  </div>
 </div>
 <div id="toast" class="hide"></div>
 
@@ -107,7 +203,7 @@ let S={tahun:2026,jenis:'iku',periode:'TAHUNAN',user:null,prof:null,daftar:false
 let D=null;
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hide'),3500)}
-function show(id){['login','wait','app'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id))}
+function show(id){['home','login','wait','app'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id))}
 const isAdmin=()=>S.prof?.peran==='admin';
 const canReal=()=>['admin','verifikator'].includes(S.prof?.peran);
 
@@ -120,11 +216,11 @@ $('#fLogin').onsubmit=async e=>{
   if(S.daftar&&!r.data.session){$('#lMsg').textContent='Pendaftaran berhasil. Buka email Anda dan klik tautan konfirmasi, lalu masuk.';return}
   $('#lMsg').textContent='';
 };
-window.keluar=async()=>{await sb.auth.signOut();D=null;S.prof=null;show('login')};
+window.keluar=async()=>{await sb.auth.signOut();D=null;S.prof=null;S.user=null;beranda()};
 sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>mulai(session),0)});
 let mulaiJalan=false;
 async function mulai(session){
-  if(!session){show('login');return}
+  if(!session){if($('#login').classList.contains('hide'))beranda();return}
   if(mulaiJalan||(S.user?.id===session.user.id&&D))return;mulaiJalan=true;
   try{
     S.user=session.user;
@@ -210,12 +306,72 @@ function hitungSemua(){
   return D.ind.filter(i=>i.aktif!==false).map(i=>{const t=tgt(i.id,S.tahun,S.jenis,S.periode,null),r=realInst(i.id,S.tahun,S.periode);return {i,t,r,c:capaian(i.id,r,t)}});
 }
 
+/* ---------- halaman depan publik ---------- */
+const H0={tahun:2026,periode:'TAHUNAN',cache:{}};
+$('#hT').innerHTML=[2025,2026,2027,2028,2029].map(y=>`<option ${y===H0.tahun?'selected':''}>${y}</option>`).join('');
+$('#hP').innerHTML=PER.map(p=>`<option ${p===H0.periode?'selected':''}>${p}</option>`).join('');
+$('#hT').onchange=e=>{H0.tahun=+e.target.value;isiBeranda()};
+$('#hP').onchange=e=>{H0.periode=e.target.value;isiBeranda()};
+$('#hCetak').onclick=()=>print();
+$('#hMasuk').onclick=()=>{show('login');scrollTo(0,0)};
+$('#lHome').onclick=e=>{e.preventDefault();beranda()};
+document.querySelectorAll('[data-ke]').forEach(b=>b.onclick=()=>$('#'+b.dataset.ke).scrollIntoView({behavior:'smooth'}));
+function beranda(){show('home');H0.cache={};isiBeranda()}
+
+// hitung memakai aturan yang sama dengan aplikasi, lalu kembalikan keadaan semula
+function hitungPublik(P,tahun,periode){
+  const lamaD=D,lamaS={tahun:S.tahun,periode:S.periode,jenis:S.jenis};
+  try{
+    D={...P,indById:Object.fromEntries(P.ind.map(i=>[i.id,i])),fak:P.unit.filter(u=>u.jenis!=='institut').sort((a,b)=>(a.urutan||0)-(b.urutan||0))};
+    S.tahun=tahun;S.periode=periode;
+    const rerata=xs=>xs.length?xs.reduce((a,c)=>a+c,0)/xs.length:null;
+    const per={};for(const j of ['perkin','iku','renstra']){S.jenis=j;per[j]=hitungSemua()}
+    const H=per.iku;
+    const sas=D.sasaran.map(s=>{const xs=H.filter(x=>x.i.sasaran_id===s.id);const n=xs.filter(x=>x.c!=null).map(x=>x.c);return {s,tot:xs.length,n:n.length,avg:rerata(n)}}).filter(x=>x.tot);
+    const unit=D.fak.map(u=>{const cs=D.ind.map(i=>{const r=realRow(i.id,tahun,periode,u.id);return r?capaian(i.id,r,tgt(i.id,tahun,'iku',periode,u.id)):null}).filter(c=>c!=null);return {u,n:cs.length,avg:rerata(cs)}}).sort((a,b)=>(b.avg??-1)-(a.avg??-1));
+    const rata={};for(const j in per)rata[j]=rerata(per[j].filter(x=>x.c!=null).map(x=>x.c));
+    return {H,sas,unit,rata};
+  }finally{D=lamaD;Object.assign(S,lamaS)}
+}
+function cincin(rata){
+  const lapis=[['perkin','#173f66',44],['iku','#c92f3c',36],['renstra','#1d6db3',28]];
+  const teks=rata.iku==null?'–':fmt(rata.iku,2)+'%';
+  return `<svg class="cincin" viewBox="0 0 100 100" role="img" aria-label="Rata-rata capaian IKU ${teks}">${lapis.map(([j,w,r])=>`<circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--soft)" stroke-width="6"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${w}" stroke-width="6" pathLength="120" stroke-dasharray="${rata[j]||0} 120" transform="rotate(-90 50 50)"/>`).join('')}<text x="50" y="48" text-anchor="middle" font-size="6">Rata-rata IKU</text><text x="50" y="58" text-anchor="middle" font-size="9" font-weight="700">${teks}</text></svg>
+  <div class="legenda">${lapis.map(([j,w])=>`<span><i style="background:${w}"></i>${JENIS[j]} ${rata[j]==null?'–':fmt(rata[j],1)+'%'}</span>`).join('')}</div>`;
+}
+async function isiBeranda(){
+  const tahun=H0.tahun,periode=H0.periode;
+  if(!H0.cache[tahun]){
+    const {data,error}=await sb.rpc('capaian_publik',{p_tahun:tahun});
+    if(error){console.error(error);$('#hIsi').innerHTML='<p style="text-align:center">Data capaian belum bisa dimuat. Coba muat ulang halaman.</p>';return}
+    H0.cache[tahun]=data;
+  }
+  if(tahun!==H0.tahun||periode!==H0.periode)return;
+  const {H,sas,unit,rata}=hitungPublik(H0.cache[tahun],tahun,periode);
+  const rendah=H.filter(x=>x.c!=null).sort((a,b)=>a.c-b.c).slice(0,10);
+  const angka=v=>v==null?'–':`<span class="nilai">${fmt(v,2)}%</span>`;
+  const tabel=(kepala,baris)=>`<div class="scroll"><table><thead><tr>${kepala.map(k=>`<th>${k}</th>`).join('')}</tr></thead><tbody>${baris}</tbody></table></div>`;
+  $('#hIsi').innerHTML=`<div class="duakol">
+    <div><h3>Capaian IKU Institut</h3>${cincin(rata)}</div>
+    <div><h3>10 Capaian Indikator Terendah</h3>${tabel(['No','Uraian','Capaian'],rendah.map((x,n)=>`<tr><td>${n+1}</td><td>${esc(x.i.uraian)}</td><td class="num">${fmt(x.c,2)}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">Belum ada realisasi terverifikasi pada periode ini.</td></tr>')}</div>
+  </div>
+  <h3>Capaian per Unit</h3>${tabel(['#','Unit','Indikator dinilai','Nilai IKU','Predikat'],unit.map((x,n)=>`<tr><td>${n+1}</td><td>${esc(x.u.nama)}</td><td class="num">${x.n}</td><td class="num">${angka(x.avg)}</td><td>${pill(x.avg)}</td></tr>`).join(''))}
+  <h3 style="margin-top:28px">Capaian per Sasaran</h3><p class="small mut" style="text-align:center">Total ${sas.length} sasaran</p>${tabel(['Kode','Sasaran','Dinilai','Nilai IKU','Predikat'],sas.map(x=>`<tr><td class="small">${esc(x.s.kode)}</td><td>${esc(x.s.uraian)}</td><td class="num">${x.n}/${x.tot}</td><td class="num">${angka(x.avg)}</td><td>${pill(x.avg)}</td></tr>`).join(''))}`;
+}
+
 /* ---------- navigasi ---------- */
+const IKON={dashboard:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',indikator:'M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11',verifikasi:'M4 4h16v16H4zM8 12l3 3 5-6',laporan:'M6 3h9l4 4v14H6zM9 13h7M9 17h7',pengguna:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',sasaran:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8z',unit:'M10 3h4v5h-4zM3 16h4v5H3zM17 16h4v5h-4zM10 16h4v5h-4zM12 8v8M5 16v-4h14v4',awas:'M12 4l9 16H3zM12 10v4M12 17v.5'};
+const ikon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${IKON[k]}"/></svg>`;
+const jam=()=>{const d=new Date();$('#jam').textContent=String(d.getHours()).padStart(2,'0')+' : '+String(d.getMinutes()).padStart(2,'0')};jam();setInterval(jam,10000);
+$('#bMini').onclick=()=>$('#app').classList.toggle('mini');
 const MENU=[['dashboard','Dashboard'],['indikator','Indikator'],['verifikasi','Verifikasi',canReal],['laporan','Laporan'],['pengguna','Pengguna',isAdmin]];
 function rute(){
   if(!D)return;
   const h=(location.hash||'#dashboard').slice(1);const base=h.split('-')[0];
-  $('#nav').innerHTML=MENU.filter(m=>!m[2]||m[2]()).map(m=>`<a href="#${m[0]}" class="${(base===m[0]||(base==='ind'&&m[0]==='indikator'))?'on':''}">${m[1]}</a>`).join('');
+  const aktif=base==='ind'?'indikator':(MENU.some(m=>m[0]===base)?base:'dashboard');
+  const antre=canReal()?D.real.filter(r=>r.status==='diajukan').length:0;
+  $('#nav').innerHTML=MENU.filter(m=>!m[2]||m[2]()).map(m=>`<a href="#${m[0]}" title="${m[1]}" class="${aktif===m[0]?'on':''}">${ikon(m[0])}<span>${m[1]}</span>${m[0]==='verifikasi'&&antre?`<em>${antre}</em>`:''}</a>`).join('');
+  $('#judul').textContent=MENU.find(m=>m[0]===aktif)[1];
   try{
     if(base==='ind')return vDetail(+h.split('-')[1]);
     ({dashboard:vDash,indikator:vIndikator,verifikasi:vVerif,laporan:vLaporan,pengguna:vPengguna}[base]||vDash)();
@@ -243,22 +399,45 @@ function vDash(){
   const rendah=dinilai.slice().sort((a,b)=>a.c-b.c).slice(0,10);
   const perUnit=D.fak.map(u=>{const cs=D.ind.map(i=>{const r=realRow(i.id,S.tahun,S.periode,u.id);return r?capaian(i.id,r,tgt(i.id,S.tahun,S.jenis,S.periode,u.id)):null}).filter(c=>c!=null);return {u,n:cs.length,avg:cs.length?cs.reduce((a,c)=>a+c,0)/cs.length:null}}).sort((a,b)=>(b.avg??-1)-(a.avg??-1));
   const judul=rata==null?`Belum ada realisasi ${S.periode} ${S.tahun} yang bisa dinilai`:`Rata-rata capaian ${S.periode} ${S.tahun}: ${fmt(rata,1)}% (${kat(rata)[1]})`;
-  $('#main').innerHTML=`${pilihan()}
+  const persen=H.length?terisi.length/H.length*100:0;
+  const antre=D.real.filter(r=>r.status==='diajukan').length;
+  const donat=(p,warna,teks,label)=>`<figure class="donat"><svg viewBox="0 0 100 100" role="img" aria-label="${label}: ${teks}"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--soft)" stroke-width="12"/><circle cx="50" cy="50" r="40" fill="none" stroke="${warna}" stroke-width="12" pathLength="100" stroke-dasharray="${Math.max(0,Math.min(100,p))} 100" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle">${teks}</text></svg><figcaption>${label}</figcaption></figure>`;
+  const kartu=(cls,ik,angka,label)=>`<div class="stat ${cls}">${ikon(ik)}<span><small>${label}</small><b>${angka}</b></span></div>`;
+  const petak=(ik,angka,label,href)=>`<a class="petak" href="${href}">${ikon(ik)}<b>${angka}</b><span>${label}</span></a>`;
+  $('#main').innerHTML=`<style>
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:12px 0}
+  .stat{display:flex;gap:14px;align-items:center;color:#fff;border-radius:8px;padding:12px 16px;background:var(--pri);box-shadow:0 6px 14px rgba(23,63,102,.18)}
+  .stat svg{width:38px;height:38px;flex:none}.stat span{text-align:right;flex:1}.stat small{display:block;opacity:.85}.stat b{font-size:26px}
+  .stat.merah{background:var(--acc)}.stat.tua{background:var(--navy)}.stat.abu{background:var(--gray)}
+  .progres{display:flex;gap:12px;align-items:center;font-weight:700;margin:4px 0 16px}.progres div{flex:1;height:8px;background:#d5dde7;border-radius:4px;overflow:hidden}.progres i{display:block;height:100%;background:var(--navy)}
+  .papan{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start}@media(max-width:1100px){.papan{grid-template-columns:1fr}}
+  .duo{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}.donat{margin:0;text-align:center;width:130px}.donat text{font:700 17px Barlow,sans-serif;fill:var(--ink)}.donat figcaption{font-size:13px;color:var(--mut)}
+  .unit tr:first-child{background:var(--pri-d);color:#fff}
+  .umum{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.umum .donat{width:54px}.umum figcaption{display:none}.umum .donat text{font-size:28px}
+  .petaks{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:8px}
+  .petak{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;text-decoration:none;color:var(--ink);box-shadow:0 2px 10px rgba(23,63,102,.08)}
+  .petak svg{width:28px;height:28px;color:var(--pri)}.petak b{display:block;font-size:26px}.petak span{font-size:12.5px;color:var(--mut)}
+  </style>
+  ${pilihan()}
   <h1>${esc(judul)}</h1>
-  <p class="mut">Dibandingkan dengan target ${JENIS[S.jenis]}. ${terisi.length} dari ${H.length} indikator sudah ada realisasinya, ${dinilai.length} bisa dihitung capaiannya. Capaian dibatasi 0–120% (KMA 1807/2025).</p>
-  <style>.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0 20px}.kp div{border-radius:10px;padding:12px 14px;background:var(--soft)}.kp b{display:block;font-size:30px;font-weight:800;line-height:1.1}.kp .hl{background:var(--acc)}</style>
-  <div class="kp"><div class="hl"><b>${rata==null?'–':fmt(rata,1)+'%'}</b>rata-rata capaian</div>
-   ${[['SB','Sangat Baik'],['B','Baik'],['C','Cukup'],['K','Kurang'],['N','Belum dinilai']].map(([k,l])=>`<div><b style="color:${k==='N'?'var(--mut)':KOL[k]}">${dist[k]}</b>${l}</div>`).join('')}</div>
-  <div class="grid g2">
-   <div class="card"><h2>Capaian per sasaran</h2><div style="max-height:520px;overflow:auto">
-    ${perSas.map(x=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)"><div class="row" style="justify-content:space-between"><span class="small"><b>${esc(x.s.kode)}</b> ${esc(x.s.uraian)}</span><span class="small num"><b>${x.avg==null?'–':fmt(x.avg,1)+'%'}</b> · ${x.n}/${x.tot}</span></div>${bar(x.avg)}</div>`).join('')}
-   </div></div>
-   <div class="grid" style="align-content:start">
-    <div class="card"><h2>Peringkat unit</h2>${perUnit.map((x,n)=>`<div style="padding:6px 0"><div class="row" style="justify-content:space-between"><span><b>${n+1}.</b> ${esc(x.u.nama)}</span><span class="num"><b>${x.avg==null?'–':fmt(x.avg,1)+'%'}</b> <span class="mut small">${x.n} ind.</span></span></div>${bar(x.avg)}</div>`).join('')}
-     <p class="small mut">Rata-rata capaian dari realisasi yang diisi per unit.</p></div>
+  <p class="mut small">Dibandingkan dengan target ${JENIS[S.jenis]}. Capaian dibatasi 0–120% (KMA 1807/2025).</p>
+  <div class="stats">${kartu('merah','laporan',rata==null?'–':fmt(rata,1)+'%','Rata-rata capaian')}${kartu('','indikator',terisi.length+' / '+H.length,'Sudah ada realisasi')}${kartu('tua','verifikasi',dinilai.length,'Bisa dinilai')}${kartu('abu','awas',dist.N,'Belum dinilai')}</div>
+  <div class="progres"><span>Progres pengisian</span><div><i style="width:${persen}%"></i></div><span>${fmt(persen,1)}%</span></div>
+  <div class="papan">
+   <div class="grid">
+    <div class="grid g2">
+     <div class="card"><h2>Peringkat unit</h2><table class="unit"><tbody>${perUnit.map((x,n)=>`<tr><td>${n+1}. ${esc(x.u.nama)}</td><td class="num">${x.n} ind.</td><td class="num"><b>${x.avg==null?'–':fmt(x.avg,1)+'%'}</b></td></tr>`).join('')}</tbody></table></div>
+     <div class="card"><h2>Efisiensi keseluruhan</h2><div class="duo">${donat((rata||0)/1.2,'var(--navy)',rata==null?'–':fmt(rata,1)+'%','Capaian (skala 120%)')}${donat(persen,'var(--acc)',fmt(persen,0)+'%','Indikator terisi')}</div></div>
+    </div>
+    <div class="card"><h2>Capaian per sasaran</h2><div style="max-height:420px;overflow:auto">
+     ${perSas.map(x=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:start"><span class="small"><b>${esc(x.s.kode)}</b> ${esc(x.s.uraian)}</span><span class="small num"><b>${x.avg==null?'–':fmt(x.avg,1)+'%'}</b> · ${x.n}/${x.tot}</span></div>${bar(x.avg)}</div>`).join('')}
+    </div></div>
     <div class="card"><h2>10 capaian terendah</h2>${rendah.length?`<table><tbody>${rendah.map(x=>`<tr><td class="small"><a href="#ind-${x.i.id}">${x.i.id}. ${esc(x.i.uraian)}</a></td><td class="num">${fmt(x.c,1)}%</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Belum ada data.</p>'}</div>
    </div>
-  </div>`;
+   <div class="card"><h2>Indikator per kategori</h2>${[['SB','Sangat Baik'],['B','Baik'],['C','Cukup'],['K','Kurang'],['N','Belum dinilai']].map(([k,l])=>`<div class="umum"><span>${l}</span>${donat(H.length?dist[k]/H.length*100:0,KOL[k],dist[k],l)}</div>`).join('')}</div>
+  </div>
+  <h2 style="margin-top:20px">Ringkasan data</h2>
+  <div class="petaks">${petak('indikator',H.length,'indikator','#indikator')}${petak('sasaran',D.sasaran.length,'sasaran','#laporan')}${petak('unit',D.fak.length,'unit','#dashboard')}${petak('verifikasi',antre,'menunggu verifikasi',canReal()?'#verifikasi':'#dashboard')}${petak('awas',D.ind.filter(i=>i.catatan_verifikasi).length,'data perlu dicek','#indikator')}</div>`;
   ikatPilihan();
 }
 
