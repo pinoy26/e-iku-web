@@ -180,7 +180,7 @@ th{background:#fff;border-bottom:2px solid var(--pri);color:var(--navy)}
 <div id="app" class="hide">
   <aside><div class="top"><div class="mark"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="20" height="26" rx="4" fill="none" stroke="#fff" stroke-width="5"/><rect x="16" y="11" width="12" height="8" rx="2" fill="#ff6b76"/></svg></div><button id="bMini" aria-label="Lipat menu"><span>Navigasi </span>◂</button></div><nav id="nav"></nav></aside>
   <div>
-    <header><b id="judul">Dashboard</b><span class="who" id="who"></span><span id="jam"></span><button class="ghost sm" onclick="keluar()">Keluar</button></header>
+    <header><button class="ghost sm hide noprint" id="bKembali" type="button" aria-label="Kembali satu tingkat">← Kembali</button><b id="judul">Dashboard</b><span class="who" id="who"></span><span id="jam"></span><button class="ghost sm" onclick="keluar()">Keluar</button></header>
     <main id="main"><p class="mut">Memuat data…</p></main>
   </div>
 </div>
@@ -393,9 +393,27 @@ const IKON={dashboard:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',indikator:'M4 6h2M9 6h11M4 
 const ikon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${IKON[k]}"/></svg>`;
 const jam=()=>{const d=new Date();$('#jam').textContent=String(d.getHours()).padStart(2,'0')+' : '+String(d.getMinutes()).padStart(2,'0')};jam();setInterval(jam,10000);
 $('#bMini').onclick=()=>$('#app').classList.toggle('mini');
+$('#bKembali').onclick=()=>kembali();
 const MENU=[['dashboard','Dashboard'],['induk','Induk IKU'],['unit','Unit'],['indikator','Indikator'],['verifikasi','Verifikasi',canReal],['perbaiki','Perbaiki IKU',isAdmin],['kelola','Kelola IKU',isAdmin],['laporan','Laporan'],['pengguna','Pengguna',isAdmin]];
+/* ---------- riwayat navigasi: Kembali mundur tepat satu tingkat ---------- */
+let NAV=[];
+const hashIni=()=>location.hash||'#dashboard';
+function catatNav(){const h=hashIni(),n=NAV.length;if(n>=2&&NAV[n-2]===h)NAV.pop();else if(NAV[n-1]!==h)NAV.push(h);if(NAV.length>40)NAV.shift()}
+function indukHalaman(h){const b=h.slice(1).split('-')[0];if(b==='dashboard')return null;if(b==='ind')return '#indikator';if(b==='unit'&&h.length>6)return '#unit';if(b==='perbaiki'){const t=h.slice(1).split('-')[1];return t&&t!=='peta'?'#perbaiki-peta':'#dashboard'}return '#dashboard'}
+function namaHalaman(h){
+  const a=h.slice(1).split('-'),b=a[0];
+  if(b==='ind')return 'Indikator '+a[1];
+  if(b==='unit'&&h.length>6){const u=D?.unit.find(x=>x.kode===decodeURIComponent(h.slice(6)));return u?u.nama:'Unit'}
+  if(b==='perbaiki')return 'Perbaiki IKU'+(a[1]?{peta:' · Peta cascading',masalah:' · Daftar masalah',target:' · Target institut',bobot:' · Bobot unit'}[a[1]]||'':'');
+  return (MENU.find(m=>m[0]===b)||[0,'Dashboard'])[1];
+}
+function tujuanKembali(){return NAV.length>1?NAV[NAV.length-2]:indukHalaman(hashIni())}
+function kembali(){const t=tujuanKembali();if(t)location.hash=t}
+function keTab(tab){P.tab=tab;const h='#perbaiki-'+tab;if(location.hash===h)vPerbaiki();else location.hash=h}
 function rute(){
   if(!D)return;
+  catatNav();
+  {const t=tujuanKembali(),b=$('#bKembali');if(b){b.classList.toggle('hide',!t);if(t){b.title='Kembali ke '+namaHalaman(t);b.setAttribute('aria-label',b.title)}}}
   document.title='E-IKU IAIN Ternate';
   const h=(location.hash||'#dashboard').slice(1);const base=h.split('-')[0];
   const aktif=base==='ind'?'indikator':(MENU.some(m=>m[0]===base)?base:'dashboard');
@@ -730,6 +748,7 @@ const PIL={galat:'k-K',peringatan:'k-C',saran:'k-N'};
 function vPerbaiki(){
   if(!isAdmin()){$('#main').innerHTML='<p>Halaman ini khusus admin.</p>';return}
   document.title='Perbaiki IKU · E-IKU IAIN Ternate';
+  {const ht=(location.hash||'').slice(1).split('-')[1];P.tab=['peta','masalah','target','bobot'].includes(ht)?ht:'peta'}
   const M=hitungMasalah(),jml=t=>M.filter(m=>m.tingkat===t).length;
   const tabs=[['peta','Peta cascading',''],['masalah','Daftar masalah',M.length],['target','Target institut',M.filter(m=>ATURAN[m.rule][2]==='target').length],['bobot','Bobot unit',M.filter(m=>ATURAN[m.rule][2]==='bobot').length]];
   $('#main').innerHTML=`<style>
@@ -747,7 +766,7 @@ function vPerbaiki(){
   <div class="pk"><div><small>Galat</small><b style="color:var(--k)">${jml('galat')}</b></div><div><small>Peringatan</small><b style="color:var(--c)">${jml('peringatan')}</b></div><div><small>Saran</small><b>${jml('saran')}</b></div><div><small>Indikator aktif</small><b>${D.ind.filter(i=>i.aktif!==false).length}</b></div></div>
   <div class="tabs noprint">${tabs.map(([k,l,n])=>`<button type="button" data-tab="${k}" class="${P.tab===k?'on':''}">${l}${n===''?'':`<em>${n}</em>`}</button>`).join('')}</div>
   <div id="pBody"></div><div id="bar" class="hide noprint"><span id="bn"></span><button class="ghost" id="bb" type="button">Batalkan</button><button id="bs" type="button">Simpan semua perubahan</button></div>`;
-  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{P.tab=b.dataset.tab;vPerbaiki()});
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>keTab(b.dataset.tab));
   if(P.tab==='peta')badanPeta(M);else if(P.tab==='masalah')badanMasalah(M);else if(P.tab==='target')badanTarget(M);else badanBobot();
 }
 const CASC=['Direct','Indirect','Non Cascading'];
@@ -787,7 +806,7 @@ function badanPeta(M){
    <p class="small mut">Tombol <b>Target</b> membuka tabel target institut yang disaring ke indikator milik baris itu; <b>Bobot</b> membuka alat bobot unit tersebut. Hasil perbaikan langsung terlihat di angka masalah pada tab ini.</p>`;
   document.querySelectorAll('.po').forEach(b=>b.onclick=()=>{
     if(b.dataset.aksi==='bobot'){P.tab='bobot';P.unit=b.dataset.unit}else{P.tab='target';P.owner=b.dataset.key==='all'?'':b.dataset.key;P.rule='';P.q='';P.hanya=false}
-    vPerbaiki();scrollTo(0,0)});
+    keTab(P.tab);scrollTo(0,0)});
 }
 function badanMasalah(M){
   const grup=Object.keys(ATURAN).map(r=>[r,M.filter(m=>m.rule===r)]).filter(([,xs])=>xs.length);
@@ -797,8 +816,8 @@ function badanMasalah(M){
   document.querySelectorAll('.pf').forEach(b=>b.onclick=()=>{
     const t=b.dataset.tab;
     if(t==='unit'&&b.dataset.unit){window.open('#unit-'+encodeURIComponent(b.dataset.unit),'_blank','noopener');return}
-    if(t==='unit'){P.tab='target';P.rule='';P.q=b.dataset.ind;P.hanya=false;return vPerbaiki()}
-    P.tab=t;P.rule='';P.q=t==='target'?b.dataset.ind:'';P.hanya=false;if(t==='bobot'&&b.dataset.unit)P.unit=b.dataset.unit;vPerbaiki();scrollTo(0,0)});
+    if(t==='unit'){P.rule='';P.q=b.dataset.ind;P.hanya=false;return keTab('target')}
+    P.tab=t;P.rule='';P.q=t==='target'?b.dataset.ind:'';P.hanya=false;if(t==='bobot'&&b.dataset.unit)P.unit=b.dataset.unit;keTab(t);scrollTo(0,0)});
 }
 function badanTarget(M){
   const T=petaTarget();
