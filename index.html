@@ -725,13 +725,13 @@ function hitungMasalah(){
   }
   return M;
 }
-let P={tab:'masalah',rule:'',q:'',sas:'',unit:'',hanya:false};
+let P={tab:'peta',rule:'',q:'',sas:'',unit:'',hanya:false,owner:''};
 const PIL={galat:'k-K',peringatan:'k-C',saran:'k-N'};
 function vPerbaiki(){
   if(!isAdmin()){$('#main').innerHTML='<p>Halaman ini khusus admin.</p>';return}
   document.title='Perbaiki IKU · E-IKU IAIN Ternate';
   const M=hitungMasalah(),jml=t=>M.filter(m=>m.tingkat===t).length;
-  const tabs=[['masalah','Daftar masalah',M.length],['target','Target institut',M.filter(m=>ATURAN[m.rule][2]==='target').length],['bobot','Bobot unit',M.filter(m=>ATURAN[m.rule][2]==='bobot').length]];
+  const tabs=[['peta','Peta cascading',''],['masalah','Daftar masalah',M.length],['target','Target institut',M.filter(m=>ATURAN[m.rule][2]==='target').length],['bobot','Bobot unit',M.filter(m=>ATURAN[m.rule][2]==='bobot').length]];
   $('#main').innerHTML=`<style>
    .pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.pk div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px}.pk b{display:block;font-size:24px}.pk small{color:var(--mut)}
    .tabs{display:flex;gap:6px;border-bottom:2px solid var(--line);margin:12px 0}.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);border-radius:0;font-weight:700;margin-bottom:-2px}.tabs button.on{color:var(--pri-d);border-color:var(--pri)}
@@ -745,10 +745,49 @@ function vPerbaiki(){
   <h1>Perbaiki IKU</h1>
   <p class="mut small">Ruang kerja untuk melengkapi target yang kosong dan menata bobot sebelum IKU dibagi ke pemilik. Masalah dihitung otomatis dari data yang tersimpan, dan hilang dari daftar begitu diperbaiki. Perubahan tercatat di riwayat.</p>
   <div class="pk"><div><small>Galat</small><b style="color:var(--k)">${jml('galat')}</b></div><div><small>Peringatan</small><b style="color:var(--c)">${jml('peringatan')}</b></div><div><small>Saran</small><b>${jml('saran')}</b></div><div><small>Indikator aktif</small><b>${D.ind.filter(i=>i.aktif!==false).length}</b></div></div>
-  <div class="tabs noprint">${tabs.map(([k,l,n])=>`<button type="button" data-tab="${k}" class="${P.tab===k?'on':''}">${l}<em>${n}</em></button>`).join('')}</div>
+  <div class="tabs noprint">${tabs.map(([k,l,n])=>`<button type="button" data-tab="${k}" class="${P.tab===k?'on':''}">${l}${n===''?'':`<em>${n}</em>`}</button>`).join('')}</div>
   <div id="pBody"></div><div id="bar" class="hide noprint"><span id="bn"></span><button class="ghost" id="bb" type="button">Batalkan</button><button id="bs" type="button">Simpan semua perubahan</button></div>`;
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{P.tab=b.dataset.tab;vPerbaiki()});
-  if(P.tab==='masalah')badanMasalah(M);else if(P.tab==='target')badanTarget(M);else badanBobot();
+  if(P.tab==='peta')badanPeta(M);else if(P.tab==='masalah')badanMasalah(M);else if(P.tab==='target')badanTarget(M);else badanBobot();
+}
+const CASC=['Direct','Indirect','Non Cascading'];
+// pemilik IKU dari pimpinan sampai unit: tiap pemilik punya himpunan nomor indikator
+function daftarPemilik(){
+  const aktif=D.ind.filter(i=>i.aktif!==false),semua=new Set(aktif.map(i=>i.id));
+  const dari=u=>new Set(D.ui.filter(x=>x.unit_id===u.id&&x.tahun===TH_IKU).map(x=>x.indikator_id));
+  const warek=D.jab.filter(j=>/^WAREK/i.test(j.nama)).sort((a,b)=>a.id-b.id).map(j=>({key:'w:'+j.id,label:j.nama.replace(/\s*\(.*\)/,'').replace(/^WAREK\s+I$/,'Wakil Rektor I').replace(/^WAREK\s+II$/,'Wakil Rektor II').replace(/^WAREK\s+III$/,'Wakil Rektor III')+(/\(/.test(j.nama)?' '+j.nama.match(/\((.*)\)/)[1].toLowerCase():''),ids:new Set(D.ij.filter(x=>x.jabatan_id===j.id).map(x=>x.indikator_id)),tingkat:1}));
+  const unit=u=>({key:'u:'+u.kode,label:u.nama,kode:u.kode,ids:dari(u),tingkat:u.induk_id?3:2});
+  const G=[['Pimpinan',[{key:'all',label:'Rektor dan institut (seluruh IKU)',ids:semua,tingkat:1},...warek]],
+   ['Fakultas dan Pascasarjana',D.fak.map(unit)],
+   ['Biro dan sub-unit',D.lain.filter(u=>u.jenis==='biro').map(unit)],
+   ['Lembaga dan pengawasan',D.lain.filter(u=>['lembaga','lainnya'].includes(u.jenis)).map(unit)],
+   ['UPT',D.lain.filter(u=>u.jenis==='upt').map(unit)]];
+  return G;
+}
+function badanPeta(M){
+  const G=daftarPemilik(),semua=D.ind.filter(i=>i.aktif!==false);
+  const hit=ids=>{const c={Direct:0,Indirect:0,'Non Cascading':0,lain:0};semua.forEach(i=>{if(ids.has(i.id)){const k=CASC.includes(i.status_cascading)?i.status_cascading:'lain';c[k]++}});c.total=c.Direct+c.Indirect+c['Non Cascading']+c.lain;return c};
+  const T=petaTarget();
+  const isi=ids=>semua.filter(i=>ids.has(i.id)&&tAda(T.get(i.id+'|iku|'+TH_IKU+'|TAHUNAN'))).length;
+  const tot=hit(new Set(semua.map(i=>i.id))),pct=n=>tot.total?Math.round(n/tot.total*100):0;
+  const masalahDi=(o)=>{const m=M.filter(x=>(x.ind&&o.ids.has(x.ind)&&ATURAN[x.rule][2]!=='bobot')||(o.kode&&x.unit===o.kode&&ATURAN[x.rule][2]==='bobot'));return {g:m.filter(x=>x.tingkat==='galat').length,p:m.filter(x=>x.tingkat==='peringatan').length,s:m.filter(x=>x.tingkat==='saran').length}};
+  const bobotDi=o=>o.kode?D.ui.filter(x=>x.unit_id===D.unit.find(u=>u.kode===o.kode)?.id&&x.tahun===TH_IKU).reduce((a,x)=>a+(Number(x.bobot)||0),0):null;
+  const baris=o=>{const c=hit(o.ids),m=masalahDi(o),b=bobotDi(o);
+    return `<tr><td style="padding-left:${8+(o.tingkat-1)*18}px">${o.tingkat>2?'<span class="mut">↳</span> ':''}${esc(o.label)}</td>
+    <td class="num">${c.Direct}</td><td class="num">${c.Indirect}</td><td class="num">${c['Non Cascading']}</td><td class="num"><b>${c.total}</b></td>
+    <td class="num">${isi(o.ids)}/${c.total}</td>
+    <td class="num">${b==null?'–':`<span ${Math.abs(b-100)>0.01?'style="color:var(--k);font-weight:700"':''}>${fmt(b)}</span>`}</td>
+    <td>${m.g?`<span class="rb g">${m.g} galat</span>`:''}${m.p?`<span class="rb">${m.p} peringatan</span>`:''}${m.s?`<span class="rb s">${m.s} saran</span>`:''}${m.g+m.p+m.s===0?'<span class="mut small">bersih</span>':''}</td>
+    <td class="noprint" style="white-space:nowrap"><button class="ghost sm po" type="button" data-key="${o.key}" data-aksi="target">Target</button>${o.kode?` <button class="ghost sm po" type="button" data-key="${o.key}" data-aksi="bobot" data-unit="${esc(o.kode)}">Bobot</button>`:''}</td></tr>`};
+  $('#pBody').innerHTML=`<p class="small mut">Semua IKU dibagi per pemilik, dari pimpinan sampai fakultas, biro, lembaga, dan UPT, dengan jenis cascading dari matriks Renstra (Direct, Indirect, Non Cascading). Satu indikator bisa dimiliki beberapa pemilik, jadi angka antarbaris tidak dijumlahkan. Rektor belum punya kontrak tersendiri di sistem, jadi barisnya mewakili seluruh IKU institut.</p>
+   <div class="pk">${CASC.map(k=>`<div><small>${k}</small><b>${tot[k]}</b><small>${pct(tot[k])}% dari seluruh IKU</small></div>`).join('')}${tot.lain?`<div><small>Belum ditetapkan</small><b>${tot.lain}</b></div>`:''}<div style="background:var(--navy);color:#fff"><small style="color:#cfe0f3">Total seluruh IKU</small><b>${tot.total}</b><small style="color:#cfe0f3">${D.ui.filter(x=>x.tahun===TH_IKU).length} penugasan ke unit</small></div></div>
+   <div class="scroll"><table><thead><tr><th>Pemilik</th><th class="num">Direct</th><th class="num">Indirect</th><th class="num">Non Cascading</th><th class="num">Total IKU</th><th class="num">IKU ${TH_IKU} terisi</th><th class="num">Total bobot</th><th>Masalah</th><th></th></tr></thead><tbody>
+   ${G.map(([judul,os])=>os.length?`<tr><td colspan="9" style="background:#f2f6fb;color:var(--navy);font-weight:800">${judul}</td></tr>${os.map(baris).join('')}`:'').join('')}
+   </tbody></table></div>
+   <p class="small mut">Tombol <b>Target</b> membuka tabel target institut yang disaring ke indikator milik baris itu; <b>Bobot</b> membuka alat bobot unit tersebut. Hasil perbaikan langsung terlihat di angka masalah pada tab ini.</p>`;
+  document.querySelectorAll('.po').forEach(b=>b.onclick=()=>{
+    if(b.dataset.aksi==='bobot'){P.tab='bobot';P.unit=b.dataset.unit}else{P.tab='target';P.owner=b.dataset.key==='all'?'':b.dataset.key;P.rule='';P.q='';P.hanya=false}
+    vPerbaiki();scrollTo(0,0)});
 }
 function badanMasalah(M){
   const grup=Object.keys(ATURAN).map(r=>[r,M.filter(m=>m.rule===r)]).filter(([,xs])=>xs.length);
@@ -768,6 +807,8 @@ function badanTarget(M){
   if(P.rule){const ids=new Set(M.filter(m=>m.rule===P.rule&&m.ind).map(m=>m.ind));rows=rows.filter(i=>ids.has(i.id))}
   else if(P.hanya)rows=rows.filter(i=>mi[i.id]);
   if(P.sas)rows=rows.filter(i=>String(i.sasaran_id)===P.sas);
+  let pemilikLabel='';
+  if(P.owner){const po=daftarPemilik().flatMap(g=>g[1]).find(o=>o.key===P.owner);if(po){rows=rows.filter(i=>po.ids.has(i.id));pemilikLabel=po.label}else P.owner=''}
   const q=String(P.q).trim().toLowerCase();if(q)rows=rows.filter(i=>/^\d+$/.test(q)?i.id===+q:(i.uraian+' '+(i.kode_iku||'')).toLowerCase().includes(q));
   const sel=(t,k,i,wajib)=>{const v=esc(tIsi(t));return `<input class="s pc ${wajib&&!tAda(t)?'kosong':''}" data-i="${i}" data-k="${k}" value="${v}" data-o="${v}" inputmode="decimal" aria-label="${k}">`};
   const lbl=r=>`<span class="rb ${ATURAN[r.rule][0]==='galat'?'g':ATURAN[r.rule][0]==='saran'?'s':''}" title="${esc(r.pesan)}">${esc(ATURAN[r.rule][1])}</span>`;
@@ -776,6 +817,7 @@ function badanTarget(M){
     <label>Sasaran<select id="fS"><option value="">Semua</option>${D.sasaran.map(s=>`<option value="${s.id}" ${String(s.id)===P.sas?'selected':''}>${esc(kodeBersih(s.kode))}</option>`).join('')}</select></label>
     <label>Cari<input id="fQ" value="${esc(P.q)}" placeholder="nomor atau kata" style="width:190px"></label>
     <label style="display:flex;gap:6px;align-items:center;flex-direction:row"><input type="checkbox" id="fH" ${P.hanya?'checked':''} style="min-height:auto;width:18px;height:18px"> Hanya yang bermasalah</label></div>
+   ${pemilikLabel?`<p class="small"><span class="chip">Pemilik: ${esc(pemilikLabel)}</span> <button class="ghost sm" id="fO" type="button">Hapus penyaring pemilik ×</button></p>`:''}
    <p class="small mut">${rows.length} indikator. Sel merah = target kosong. Isi, ubah, lalu klik <b>Simpan semua perubahan</b>. Sel yang dikosongkan tidak menghapus apa pun. Target IKU unit non-fakultas yang sama dengan institut perlu disamakan lewat daftar masalah "Target unit berbeda dari institut".</p>
    <div class="scroll pw"><table><thead><tr><th>No</th><th>Indikator</th><th>Satuan</th><th>Arah</th><th>Baseline</th>${THN.map(y=>`<th class="num">Renstra ${y}</th>`).join('')}<th class="num">IKU S1</th><th class="num">IKU ${TH_IKU}</th><th>Masalah</th></tr></thead><tbody>
    ${rows.map(i=>{const id=i.id,satuan=SATUAN_BAKU.includes(i.satuan)?SATUAN_BAKU:[i.satuan||'',...SATUAN_BAKU];
@@ -788,6 +830,7 @@ function badanTarget(M){
     <td style="min-width:180px">${(mi[id]||[]).map(lbl).join('')}</td></tr>`}).join('')||'<tr><td colspan="14" class="mut">Tidak ada indikator yang cocok.</td></tr>'}
    </tbody></table></div><div style="height:60px"></div>`;
   $('#fR').onchange=e=>{P.rule=e.target.value;vPerbaiki()};$('#fS').onchange=e=>{P.sas=e.target.value;vPerbaiki()};$('#fQ').onchange=e=>{P.q=e.target.value;vPerbaiki()};$('#fH').onchange=e=>{P.hanya=e.target.checked;vPerbaiki()};
+  if($('#fO'))$('#fO').onclick=()=>{P.owner='';vPerbaiki()};
   const kotor=()=>[...document.querySelectorAll('#pBody tbody tr[data-id]')].filter(tr=>[...tr.querySelectorAll('.pc')].some(c=>c.value.trim()!==''&&c.value.trim()!==c.dataset.o.trim())||tr.querySelector('.ps').value!==tr.querySelector('.ps').dataset.o||tr.querySelector('.pa').value!==tr.querySelector('.pa').dataset.o||(tr.querySelector('.pb').value.trim()!==''&&tr.querySelector('.pb').value.trim()!==tr.querySelector('.pb').dataset.o.trim()));
   const segar=()=>{const d=kotor();document.querySelectorAll('#pBody tbody tr').forEach(t=>t.classList.remove('kotor'));d.forEach(t=>t.classList.add('kotor'));$('#bar').classList.toggle('hide',!d.length);$('#bn').textContent=d.length+' indikator diubah'};
   document.querySelectorAll('#pBody table input,#pBody table select').forEach(x=>{x.oninput=segar;x.onchange=segar});
