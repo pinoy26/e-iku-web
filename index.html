@@ -27,6 +27,8 @@ th{font-size:12.5px;color:var(--mut);font-weight:700;background:var(--soft);posi
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bar{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%}
 .hide{display:none!important}
+.jn{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;background:#e8eef5;color:var(--navy)}.jn.SP,.jn.IKSP{background:#e8f1fb;color:#1d6db3}.jn.SK,.jn.IKSK{background:#e6f4ec;color:#1b7a43}
+.kt{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;margin-top:2px}.kt.institut{background:#e8f1fb;color:#1d6db3}.kt.unit{background:#e6f4ec;color:#1b7a43}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{header,aside,.noprint{display:none!important}body{font-size:11px;background:#fff}th{position:static}#app{display:block!important}.card{box-shadow:none;border:0;padding:0}}
 </style>
@@ -520,6 +522,9 @@ let IK={q:''};
 const kodeBersih=k=>String(k||'').replace(/\.$/,'');
 const kodeLengkap=k=>String(k||'').trim().replace(/^(IK[SP][PK])[\s.]+/,'$1.').replace(/\s+(E1|In)$/i,'.$1').replace(/\.$/,'');
 const KATEGORI={institut:'Rektor/Institut',unit:'Fakultas dan unit'};
+const levelLabel=i=>i&&i.level_pemilik?`<span class="kt ${i.level_pemilik}" title="Level pemilik menurut KMA 1807/2025">${KATEGORI[i.level_pemilik]}</span>`:'';
+const kodeKecil=i=>`${jenisInd(i.kode_renstra)?`<span class="jn ${jenisInd(i.kode_renstra)}">${jenisInd(i.kode_renstra)}</span> `:''}<span style="white-space:nowrap">${esc(kodeLengkap(i.kode_renstra))}</span> · IKU ${esc(i.kode_iku||'–')} ${levelLabel(i)}`;
+const teksKode=i=>((i.kode_renstra||'')+' '+kodeLengkap(i.kode_renstra)+' '+(i.kode_iku||'')+' '+jenisInd(i.kode_renstra)+' '+(i.level_pemilik==='institut'?'institut rektor':i.level_pemilik==='unit'?'unit fakultas':'')).toLowerCase();
 const jenisInd=k=>/^IKSP/i.test(k||'')?'IKSP':/^IKSK/i.test(k||'')?'IKSK':'';
 function turunanIndikator(id){
   const i=D.indById[id],ti=tgt(id,S.tahun,S.jenis,S.periode,null),ri=realInst(id,S.tahun,S.periode),ci=capaian(id,ri,ti);
@@ -636,7 +641,7 @@ async function vUnitDetail(kode){
   ${!perOK?'<p class="card small" style="background:#fff8dc">Perbandingan dengan kontrak hanya tersedia untuk periode S1 dan TAHUNAN.</p>':''}
   <div class="scroll"><table><thead><tr><th>No</th><th>Indikator</th><th>Satuan</th><th class="num">Bobot</th>${perOK?'<th class="num">Kontrak</th>':''}<th class="num">Target ${S.periode}</th><th class="num">Realisasi</th><th>Status</th><th class="num">Capaian</th><th></th></tr></thead><tbody>
   ${B.map(b=>{const id=b.i.id;const tvIni=b.tp?(b.tp.nilai!=null?String(b.tp.nilai).replace('.',','):b.tp.nilai_teks||''):'';const rv0=b.rp?(b.rp.nilai!=null?String(b.rp.nilai).replace('.',','):b.rp.nilai_teks||''):'';
-   return `<tr class="${b.beda?'beda':''}" data-id="${b.x.id}" data-ind="${id}"><td>${id}</td><td><a href="#ind-${id}">${esc(b.i.uraian)}</a><div class="small mut">${esc(b.i.kode_iku||'')} · ${esc(b.i.metode_agregasi)}${b.x.catatan?` · <span style="color:var(--k)">${esc(b.x.catatan)}</span>`:''}</div></td><td class="small">${esc(b.i.satuan||'')}</td>
+   return `<tr class="${b.beda?'beda':''}" data-id="${b.x.id}" data-ind="${id}"><td>${id}</td><td><a href="#ind-${id}">${esc(b.i.uraian)}</a><div class="small mut">${kodeKecil(b.i)} · ${esc(b.i.metode_agregasi)}${b.x.catatan?` · <span style="color:var(--k)">${esc(b.x.catatan)}</span>`:''}</div></td><td class="small">${esc(b.i.satuan||'')}</td>
    <td class="num">${adm?`<input class="s ib" inputmode="decimal" value="${b.x.bobot==null?'':String(b.x.bobot).replace('.',',')}">`:fmt(b.x.bobot)}</td>
    ${perOK?`<td class="num small">${b.k==null||String(b.k).trim()===''?'<span class="mut">–</span>':esc(b.k)}${adm&&b.k&&String(b.k).trim()?`<div><button class="ghost sm kk" type="button" data-k="${esc(String(b.k).replace('%','').replace('.',','))}">pakai</button></div>`:''}</td>`:''}
    <td class="num">${adm?`<input class="s it" value="${esc(tvIni)}" placeholder="${b.t&&!b.tp?esc(tv(b.t))+' (institut)':''}">`:(b.tp?tv(b.tp):b.t?'<span class="mut">'+tv(b.t)+'</span>':'–')}</td>
@@ -792,7 +797,7 @@ function daftarPemilik(){
 }
 function badanPeta(M){
   const G=daftarPemilik(),semua=D.ind.filter(i=>i.aktif!==false);
-  const hit=ids=>{const c={Direct:0,Indirect:0,'Non Cascading':0,lain:0};semua.forEach(i=>{if(ids.has(i.id)){const k=CASC.includes(i.status_cascading)?i.status_cascading:'lain';c[k]++}});c.total=c.Direct+c.Indirect+c['Non Cascading']+c.lain;return c};
+  const hit=ids=>{const c={Direct:0,Indirect:0,'Non Cascading':0,lain:0,IKSP:0,IKSK:0};semua.forEach(i=>{if(ids.has(i.id)){const k=CASC.includes(i.status_cascading)?i.status_cascading:'lain';c[k]++;const j=jenisInd(i.kode_renstra);if(j)c[j]++}});c.total=c.Direct+c.Indirect+c['Non Cascading']+c.lain;return c};
   const T=petaTarget();
   const isi=ids=>semua.filter(i=>ids.has(i.id)&&tAda(T.get(i.id+'|iku|'+TH_IKU+'|TAHUNAN'))).length;
   const tot=hit(new Set(semua.map(i=>i.id))),pct=n=>tot.total?Math.round(n/tot.total*100):0;
@@ -800,15 +805,15 @@ function badanPeta(M){
   const bobotDi=o=>o.kode?D.ui.filter(x=>x.unit_id===D.unit.find(u=>u.kode===o.kode)?.id&&x.tahun===TH_IKU).reduce((a,x)=>a+(Number(x.bobot)||0),0):null;
   const baris=o=>{const c=hit(o.ids),m=masalahDi(o),b=bobotDi(o);
     return `<tr><td style="padding-left:${8+(o.tingkat-1)*18}px">${o.tingkat>2?'<span class="mut">↳</span> ':''}${esc(o.label)}</td>
-    <td class="num">${c.Direct}</td><td class="num">${c.Indirect}</td><td class="num">${c['Non Cascading']}</td><td class="num"><b>${c.total}</b></td>
+    <td class="num">${c.Direct}</td><td class="num">${c.Indirect}</td><td class="num">${c['Non Cascading']}</td><td class="num"><b>${c.total}</b></td><td class="num">${c.IKSP}</td><td class="num">${c.IKSK}</td>
     <td class="num">${isi(o.ids)}/${c.total}</td>
     <td class="num">${b==null?'–':`<span ${Math.abs(b-100)>0.01?'style="color:var(--k);font-weight:700"':''}>${fmt(b)}</span>`}</td>
     <td>${m.g?`<span class="rb g">${m.g} galat</span>`:''}${m.p?`<span class="rb">${m.p} peringatan</span>`:''}${m.s?`<span class="rb s">${m.s} saran</span>`:''}${m.g+m.p+m.s===0?'<span class="mut small">bersih</span>':''}</td>
     <td class="noprint" style="white-space:nowrap"><button class="ghost sm po" type="button" data-key="${o.key}" data-aksi="target">Target</button>${o.kode?` <button class="ghost sm po" type="button" data-key="${o.key}" data-aksi="bobot" data-unit="${esc(o.kode)}">Bobot</button>`:''}</td></tr>`};
   $('#pBody').innerHTML=`<p class="small mut">Semua IKU dibagi per pemilik, dari pimpinan sampai fakultas, biro, lembaga, dan UPT, dengan jenis cascading dari matriks Renstra (Direct, Indirect, Non Cascading). Satu indikator bisa dimiliki beberapa pemilik, jadi angka antarbaris tidak dijumlahkan. Rektor belum punya kontrak tersendiri di sistem, jadi barisnya mewakili seluruh IKU institut.</p>
    <div class="pk">${CASC.map(k=>`<div><small>${k}</small><b>${tot[k]}</b><small>${pct(tot[k])}% dari seluruh IKU</small></div>`).join('')}${tot.lain?`<div><small>Belum ditetapkan</small><b>${tot.lain}</b></div>`:''}<div style="background:var(--navy);color:#fff"><small style="color:#cfe0f3">Total seluruh IKU</small><b>${tot.total}</b><small style="color:#cfe0f3">${D.ui.filter(x=>x.tahun===TH_IKU).length} penugasan ke unit</small></div></div>
-   <div class="scroll"><table><thead><tr><th>Pemilik</th><th class="num">Direct</th><th class="num">Indirect</th><th class="num">Non Cascading</th><th class="num">Total IKU</th><th class="num">IKU ${TH_IKU} terisi</th><th class="num">Total bobot</th><th>Masalah</th><th></th></tr></thead><tbody>
-   ${G.map(([judul,os])=>os.length?`<tr><td colspan="9" style="background:#f2f6fb;color:var(--navy);font-weight:800">${judul}</td></tr>${os.map(baris).join('')}`:'').join('')}
+   <div class="scroll"><table><thead><tr><th>Pemilik</th><th class="num">Direct</th><th class="num">Indirect</th><th class="num">Non Cascading</th><th class="num">Total IKU</th><th class="num">IKSP</th><th class="num">IKSK</th><th class="num">IKU ${TH_IKU} terisi</th><th class="num">Total bobot</th><th>Masalah</th><th></th></tr></thead><tbody>
+   ${G.map(([judul,os])=>os.length?`<tr><td colspan="11" style="background:#f2f6fb;color:var(--navy);font-weight:800">${judul}</td></tr>${os.map(baris).join('')}`:'').join('')}
    </tbody></table></div>
    <p class="small mut">Tombol <b>Target</b> membuka tabel target institut yang disaring ke indikator milik baris itu; <b>Bobot</b> membuka alat bobot unit tersebut. Hasil perbaikan langsung terlihat di angka masalah pada tab ini.</p>`;
   document.querySelectorAll('.po').forEach(b=>b.onclick=()=>{
@@ -836,7 +841,7 @@ function badanTarget(M){
   if(P.kat)rows=rows.filter(i=>P.kat==='belum'?!i.level_pemilik:i.level_pemilik===P.kat);
   let pemilikLabel='';
   if(P.owner){const po=daftarPemilik().flatMap(g=>g[1]).find(o=>o.key===P.owner);if(po){rows=rows.filter(i=>po.ids.has(i.id));pemilikLabel=po.label}else P.owner=''}
-  const q=String(P.q).trim().toLowerCase();if(q)rows=rows.filter(i=>/^\d+$/.test(q)?i.id===+q:(i.uraian+' '+(i.kode_iku||'')).toLowerCase().includes(q));
+  const q=String(P.q).trim().toLowerCase();if(q)rows=rows.filter(i=>/^\d+$/.test(q)?i.id===+q:(i.uraian+' '+teksKode(i)).toLowerCase().includes(q));
   const sel=(t,k,i,wajib)=>{const v=esc(tIsi(t));return `<input class="s pc ${wajib&&!tAda(t)?'kosong':''}" data-i="${i}" data-k="${k}" value="${v}" data-o="${v}" inputmode="decimal" aria-label="${k}">`};
   const lbl=r=>`<span class="rb ${ATURAN[r.rule][0]==='galat'?'g':ATURAN[r.rule][0]==='saran'?'s':''}" title="${esc(r.pesan)}">${esc(ATURAN[r.rule][1])}</span>`;
   $('#pBody').innerHTML=`<div class="toolbar noprint">
@@ -849,7 +854,7 @@ function badanTarget(M){
    <p class="small mut">${rows.length} indikator. Sel merah = target kosong. Isi, ubah, lalu klik <b>Simpan semua perubahan</b>. Sel yang dikosongkan tidak menghapus apa pun. Target IKU unit non-fakultas yang sama dengan institut perlu disamakan lewat daftar masalah "Target unit berbeda dari institut".</p>
    <div class="scroll pw"><table><thead><tr><th>No</th><th>Indikator</th><th>Satuan</th><th>Arah</th><th>Level pemilik</th><th>Baseline</th>${THN.map(y=>`<th class="num">Renstra ${y}</th>`).join('')}<th class="num">IKU S1</th><th class="num">IKU ${TH_IKU}</th><th>Masalah</th></tr></thead><tbody>
    ${rows.map(i=>{const id=i.id,satuan=SATUAN_BAKU.includes(i.satuan)?SATUAN_BAKU:[i.satuan||'',...SATUAN_BAKU];
-    return `<tr data-id="${id}"><td>${id}</td><td style="min-width:260px"><a href="#ind-${id}">${esc(i.uraian)}</a><div class="small mut">${esc(i.kode_iku||'')} · ${esc(i.metode_agregasi)}</div></td>
+    return `<tr data-id="${id}"><td>${id}</td><td style="min-width:260px"><a href="#ind-${id}">${esc(i.uraian)}</a><div class="small mut">${kodeKecil(i)} · ${esc(i.metode_agregasi)}</div></td>
     <td><select class="s ps" data-o="${esc(i.satuan||'')}">${satuan.map(x=>`<option value="${esc(x)}" ${x===(i.satuan||'')?'selected':''}>${esc(x)||'(kosong)'}</option>`).join('')}</select></td>
     <td><select class="s pa" data-o="${i.arah}"><option ${i.arah!=='turun'?'selected':''}>naik</option><option ${i.arah==='turun'?'selected':''}>turun</option></select></td>
     <td><select class="s pk" data-o="${esc(i.level_pemilik||'')}"><option value="" ${!i.level_pemilik?'selected':''}>(belum)</option>${Object.entries(KATEGORI).map(([k,v])=>`<option value="${k}" ${i.level_pemilik===k?'selected':''}>${v}</option>`).join('')}</select></td>
@@ -924,7 +929,7 @@ function vKelola(){
   const units=D.fak.concat(D.lain),perOK=['S1','TAHUNAN'].includes(S.periode);
   const all=units.flatMap(u=>barisUnit(u).map(b=>({...b,u})));
   const q=K.q.toLowerCase();
-  const lolos=b=>(!K.unit||b.u.kode===K.unit)&&(!K.st||(K.st==='beda'&&b.beda)||(K.st==='tanpa'&&!b.tp)||(K.st==='bobot'&&b.x.bobot==null))&&(!q||(b.i.id+' '+b.i.uraian+' '+(b.i.kode_iku||'')).toLowerCase().includes(q));
+  const lolos=b=>(!K.unit||b.u.kode===K.unit)&&(!K.st||(K.st==='beda'&&b.beda)||(K.st==='tanpa'&&!b.tp)||(K.st==='bobot'&&b.x.bobot==null))&&(!q||(b.i.id+' '+b.i.uraian+' '+teksKode(b.i)).toLowerCase().includes(q));
   const B=all.filter(lolos);
   const dasar={};units.forEach(u=>dasar[u.id]=0);all.forEach(b=>dasar[b.u.id]+=Number(b.x.bobot)||0);
   $('#main').innerHTML=`<style>.kelola td input.s{width:80px;min-height:30px;padding:2px 6px}.kelola tr.kotor{background:#fffbe6}.kelola tr.beda td:first-child{box-shadow:inset 3px 0 var(--acc)}
@@ -941,7 +946,7 @@ function vKelola(){
   <p class="small mut">${B.length} baris ditampilkan dari ${all.length}.</p>
   <div class="scroll kelola"><table><thead><tr><th>Unit</th><th>No</th><th>Indikator</th><th>Satuan</th><th class="num">Bobot</th>${perOK?'<th class="num">Kontrak</th>':''}<th class="num">Target ${S.periode}</th><th></th></tr></thead><tbody>
   ${B.map(b=>{const tv0=b.tp?(b.tp.nilai!=null?String(b.tp.nilai).replace('.',','):b.tp.nilai_teks||''):'',bv0=b.x.bobot==null?'':String(b.x.bobot).replace('.',',');
-   return `<tr class="${b.beda?'beda':''}" data-id="${b.x.id}" data-u="${b.u.id}"><td class="small">${esc(b.u.kode)}</td><td>${b.i.id}</td><td><a href="#ind-${b.i.id}">${esc(b.i.uraian)}</a>${b.x.catatan?`<div class="small" style="color:var(--k)">${esc(b.x.catatan)}</div>`:''}</td><td class="small">${esc(b.i.satuan||'')}</td>
+   return `<tr class="${b.beda?'beda':''}" data-id="${b.x.id}" data-u="${b.u.id}"><td class="small">${esc(b.u.kode)}</td><td>${b.i.id}</td><td><a href="#ind-${b.i.id}">${esc(b.i.uraian)}</a><div class="small mut">${kodeKecil(b.i)}</div>${b.x.catatan?`<div class="small" style="color:var(--k)">${esc(b.x.catatan)}</div>`:''}</td><td class="small">${esc(b.i.satuan||'')}</td>
    <td class="num"><input class="s ib" inputmode="decimal" value="${bv0}" data-o="${bv0}"></td>
    ${perOK?`<td class="num small">${b.k==null||String(b.k).trim()===''?'<span class="mut">–</span>':esc(b.k)} ${b.k&&String(b.k).trim()?`<button class="ghost sm kk" type="button" data-k="${esc(String(b.k).replace('%','').replace('.',','))}">pakai</button>`:''}</td>`:''}
    <td class="num"><input class="s it" value="${esc(tv0)}" data-o="${esc(tv0)}" placeholder="${b.t&&!b.tp?esc(tv(b.t))+' (inst.)':''}"></td><td class="small mut">${b.tp?'':'tanpa target'}</td></tr>`}).join('')||'<tr><td colspan="8" class="mut">Tidak ada baris.</td></tr>'}
@@ -997,9 +1002,9 @@ function vIndikator(){
   const H=hitungSemua();
   const isi=()=>{
     const q=F.q.toLowerCase();
-    const xs=H.filter(x=>(!q||(x.i.id+' '+x.i.kode_renstra+' '+x.i.kode_iku+' '+x.i.uraian).toLowerCase().includes(q))&&(!F.sas||String(x.i.sasaran_id)===F.sas)&&(!F.met||x.i.metode_agregasi===F.met)&&(!F.isi||(F.isi==='ada')===!!x.r));
+    const xs=H.filter(x=>(!q||(x.i.id+' '+teksKode(x.i)+' '+x.i.uraian).toLowerCase().includes(q))&&(!F.sas||String(x.i.sasaran_id)===F.sas)&&(!F.met||x.i.metode_agregasi===F.met)&&(!F.isi||(F.isi==='ada')===!!x.r));
     $('#fN').textContent=xs.length+' indikator';
-    $('#fB').innerHTML=xs.map(x=>`<tr><td>${x.i.id}</td><td><a href="#ind-${x.i.id}">${esc(x.i.uraian)}</a><div class="small mut">${esc(x.i.kode_iku||'')} · ${esc(D.sasById[x.i.sasaran_id]?.kode||'')}${x.i.catatan_verifikasi?' · <span style="color:var(--k)">perlu verifikasi</span>':''}</div></td><td>${esc(x.i.satuan)}</td><td class="small">${esc(x.i.metode_agregasi)}</td><td class="num">${tv(x.t)}</td><td class="num">${rv(x.r)}${x.r?.agregat?'<div class="small mut">agregat unit</div>':''}</td><td class="num">${x.c==null?'–':fmt(x.c,1)+'%'}</td><td>${pill(x.c)}</td></tr>`).join('');
+    $('#fB').innerHTML=xs.map(x=>`<tr><td>${x.i.id}</td><td><a href="#ind-${x.i.id}">${esc(x.i.uraian)}</a><div class="small mut">${kodeKecil(x.i)} · ${esc(D.sasById[x.i.sasaran_id]?.kode||'')}${x.i.catatan_verifikasi?' · <span style="color:var(--k)">perlu verifikasi</span>':''}</div></td><td>${esc(x.i.satuan)}</td><td class="small">${esc(x.i.metode_agregasi)}</td><td class="num">${tv(x.t)}</td><td class="num">${rv(x.r)}${x.r?.agregat?'<div class="small mut">agregat unit</div>':''}</td><td class="num">${x.c==null?'–':fmt(x.c,1)+'%'}</td><td>${pill(x.c)}</td></tr>`).join('');
   };
   $('#fQ').oninput=e=>{F.q=e.target.value;isi()};$('#fS').onchange=e=>{F.sas=e.target.value;isi()};$('#fM').onchange=e=>{F.met=e.target.value;isi()};$('#fI').onchange=e=>{F.isi=e.target.value;isi()};
   isi();
@@ -1022,7 +1027,7 @@ async function vDetail(id){
   <h1>${i.id}. ${esc(i.uraian)}</h1>
   <style>.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 16px;margin:12px 0 20px}.dl div{font-size:13px}.dl b{display:block;font-size:12px;color:var(--mut)}</style>
   <div class="dl">
-   <div><b>Kode Renstra</b>${esc(i.kode_renstra)}</div><div><b>Kode IKU</b>${esc(i.kode_iku)}</div><div><b>Satuan</b>${esc(i.satuan)}</div>
+   <div><b>Kode Renstra lengkap</b>${esc(kodeLengkap(i.kode_renstra))}</div><div><b>Jenis indikator</b>${esc(jenisInd(i.kode_renstra)||'–')}</div><div><b>Level pemilik</b>${i.level_pemilik?esc(KATEGORI[i.level_pemilik]):'–'}</div><div><b>Kode IKU</b>${esc(i.kode_iku)}</div><div><b>Satuan</b>${esc(i.satuan)}</div>
    <div><b>Baseline 2024</b>${esc(i.baseline)}</div><div><b>Status cascading</b>${esc(i.status_cascading)}</div><div><b>Metode agregasi</b>${esc(i.metode_agregasi)}</div>
    <div><b>Arah</b>${i.arah==='turun'?'Turun (makin kecil makin baik)':'Naik'}</div><div><b>Frekuensi</b>${esc(i.frekuensi)}</div>
    <div><b>No. di Perkin 2025 / 2026</b>${esc(i.perkin_2025||'–')} / ${esc(i.perkin_2026||'–')}</div>
@@ -1134,7 +1139,7 @@ function vLaporan(){
   ikatPilihan();
   $('#lCsv').onclick=()=>{
     const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-    const rows=[['No','Kode Renstra','Kode IKU','Sasaran','Indikator','Satuan','Target','Realisasi','Capaian (%)','Kategori']].concat(H.map(x=>[x.i.id,x.i.kode_renstra,x.i.kode_iku,D.sasById[x.i.sasaran_id]?.kode,x.i.uraian,x.i.satuan,x.t?(x.t.nilai??x.t.nilai_teks):'',x.r?(x.r.nilai??x.r.nilai_teks):'',x.c??'',x.c==null?'':kat(x.c)[1]]));
+    const rows=[['No','Kode Renstra lengkap','Jenis','Level pemilik','Kode IKU','Sasaran','Indikator','Satuan','Target','Realisasi','Capaian (%)','Kategori']].concat(H.map(x=>[x.i.id,kodeLengkap(x.i.kode_renstra),jenisInd(x.i.kode_renstra),x.i.level_pemilik?KATEGORI[x.i.level_pemilik]:'',x.i.kode_iku,D.sasById[x.i.sasaran_id]?.kode,x.i.uraian,x.i.satuan,x.t?(x.t.nilai??x.t.nilai_teks):'',x.r?(x.r.nilai??x.r.nilai_teks):'',x.c??'',x.c==null?'':kat(x.c)[1]]));
     const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\n')],{type:'text/csv'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`capaian-iku-${S.tahun}-${S.periode}-${S.jenis}.csv`;a.click();
   };
