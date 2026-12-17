@@ -539,7 +539,7 @@ function vInduk(){
   const indDari=ss=>H.filter(x=>ss.some(s=>s.id===x.i.sasaran_id));
   const adm=isAdmin();
   const tabel=ss=>ss.map(sa=>{const xs=H.filter(x=>x.i.sasaran_id===sa.id),a=rata(xs);
-    return `<details class="sas" data-q="${esc((sa.kode+' '+sa.uraian+' '+xs.map(x=>x.i.id+' '+x.i.uraian).join(' ')).toLowerCase())}"><summary><span class="jn ${sa.jenis}">${sa.jenis}</span> <b>${esc(kodeBersih(sa.kode))}</b> ${esc(sa.uraian)} <span class="small mut">· ${xs.length} ${sa.jenis==='SP'?'IKSP':'IKSK'}</span> <span class="ac">${a==null?'':fmt(a,1)+'%'}</span></summary>
+    return `<details class="sas" data-q="${esc((sa.kode+' '+sa.uraian+' '+sa.jenis).toLowerCase())}"><summary><span class="jn ${sa.jenis}">${sa.jenis}</span> <b>${esc(kodeBersih(sa.kode))}</b> ${esc(sa.uraian)} <span class="small mut">· ${xs.length} ${sa.jenis==='SP'?'IKSP':'IKSK'}</span> <span class="ac">${a==null?'':fmt(a,1)+'%'}</span></summary>
     <div class="scroll"><table><thead><tr><th>No</th><th>Kode lengkap</th><th>Indikator</th><th>Satuan</th><th class="num">Target</th><th class="num">Realisasi</th><th class="num">Capaian</th><th></th></tr></thead><tbody>
     ${xs.map(x=>`<tr class="ir" data-q="${esc((x.i.id+' '+x.i.uraian+' '+(x.i.kode_iku||'')+' '+(x.i.kode_renstra||'')+' '+kodeLengkap(x.i.kode_renstra)+' '+jenisInd(x.i.kode_renstra)+' '+(x.i.level_pemilik==='institut'?'institut rektor':x.i.level_pemilik==='unit'?'unit fakultas':'')).toLowerCase())}" data-id="${x.i.id}"><td>${x.i.id}</td><td class="kd"><span class="jn ${jenisInd(x.i.kode_renstra)}">${jenisInd(x.i.kode_renstra)||'–'}</span> <span style="white-space:nowrap">${esc(kodeLengkap(x.i.kode_renstra))}</span><div class="small mut">IKU ${esc(x.i.kode_iku||'–')}</div>${x.i.level_pemilik?`<span class="kt ${x.i.level_pemilik}" title="Level pemilik menurut KMA 1807/2025: IKSP milik Rektor/institut (SAKIP.04), IKSK milik fakultas dan unit (SAKIP.05)">${KATEGORI[x.i.level_pemilik]}</span>`:''}</td><td><a href="#ind-${x.i.id}">${esc(x.i.uraian)}</a>${x.i.catatan_verifikasi?'<div class="small" style="color:var(--k)">perlu verifikasi</div>':''}</td><td class="small">${esc(x.i.satuan||'')}</td><td class="num">${tv(x.t)}</td><td class="num">${rv(x.r)}${x.r?.agregat?'<div class="small mut">agregat unit</div>':''}</td><td class="num">${x.c==null?'–':fmt(x.c,1)+'%'}</td><td class="noprint"><button class="ghost sm bt" type="button">Turunan</button></td></tr><tr class="tr hide"><td></td><td></td><td colspan="6"></td></tr>`).join('')||'<tr><td colspan="8" class="mut">Belum ada indikator.</td></tr>'}
     </tbody></table></div></details>`}).join('');
@@ -575,9 +575,12 @@ function vInduk(){
   });
   const saring=()=>{
     IK.q=$('#ikQ').value;const q=IK.q.trim().toLowerCase();
-    document.querySelectorAll('tr.ir').forEach(tr=>{const ok=!q||tr.dataset.q.includes(q);tr.classList.toggle('hide',!ok);tr.classList.toggle('sorot',!!q&&ok);const nx=tr.nextElementSibling;if(!ok)nx.classList.add('hide')});
-    document.querySelectorAll('details.sas').forEach(d=>{const ada=!q||d.dataset.q.includes(q);d.classList.toggle('hide',!ada);if(q&&ada)d.open=true});
-    if(q)document.querySelectorAll('details.tuj,details.mis').forEach(d=>d.open=true);
+    document.querySelectorAll('details.sas').forEach(d=>{
+      const sendiri=!!q&&d.dataset.q.includes(q);let n=0;
+      d.querySelectorAll('tr.ir').forEach(tr=>{const cocok=!q||tr.dataset.q.includes(q),ok=cocok||sendiri;tr.classList.toggle('hide',!ok);tr.classList.toggle('sorot',!!q&&cocok);const nx=tr.nextElementSibling;if(!ok)nx.classList.add('hide');if(ok)n++});
+      d.classList.toggle('hide',!!q&&n===0);if(q&&n>0)d.open=true});
+    document.querySelectorAll('details.tuj').forEach(d=>{const ada=!q||!!d.querySelector('details.sas:not(.hide)');d.classList.toggle('hide',!ada);if(q&&ada)d.open=true});
+    document.querySelectorAll('details.mis').forEach(d=>{const ada=!q||!!d.querySelector('details.tuj:not(.hide)');d.classList.toggle('hide',!ada);if(q&&ada)d.open=true});
   };
   $('#ikQ').oninput=saring;if(IK.q)saring();
   if(adm){
